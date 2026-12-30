@@ -622,6 +622,32 @@
       "source": "docs/cli-reference.md#launch"
     },
     {
+      "id": "L2-014",
+      "level": "L2",
+      "type": "multi",
+      "stem": "以下哪些**不是** omp 的子命令？",
+      "options": [
+        "chat",
+        "run",
+        "go",
+        "models",
+        "update"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "omp 的子命令是注册表里的固定集合（含 `models`、`update`、`config`、`plugin`、`skills`、`worktree` 等 60 余个）。`chat`、`run`、`go` 是**臆想词**——想发起对话请直接 `omp \"...\"`（走默认 launch）。反向题怎么答：先回忆真实存在的子命令，再把剩下的挑出来。见 docs/01 §1.3b、docs/02 §2.2b。",
+      "tags": [
+        "cli-basics",
+        "subcommand",
+        "pitfall"
+      ],
+      "difficulty": 2,
+      "source": "docs/cli-reference.md#subcommands"
+    },
+    {
       "id": "L3-001",
       "level": "L3",
       "type": "single",
@@ -1195,6 +1221,32 @@
       "source": "docs/approval-mode.md#restricted-folders"
     },
     {
+      "id": "L4-014",
+      "level": "L4",
+      "type": "multi",
+      "stem": "以下哪些**不是** `--mode` 的合法值？",
+      "options": [
+        "stream",
+        "websocket",
+        "plain",
+        "text",
+        "json",
+        "rpc"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "`--mode` 合法值只有五个：`text`（默认）、`json`、`rpc`、`acp`、`rpc-ui`。`stream`、`websocket`、`plain` 都是臆想词。选之前先在脑子里默念一遍那五个。见 docs/03 §3.3b。",
+      "tags": [
+        "output-mode",
+        "pitfall"
+      ],
+      "difficulty": 2,
+      "source": "docs/cli-reference.md#output-modes---mode"
+    },
+    {
       "id": "L5-001",
       "level": "L5",
       "type": "single",
@@ -1693,6 +1745,31 @@
       "source": "docs/cli-reference.md#subcommands"
     },
     {
+      "id": "L6-011",
+      "level": "L6",
+      "type": "multi",
+      "stem": "以下哪些**不是** `/memory` 的合法子命令？",
+      "options": [
+        "deploy",
+        "compile",
+        "view",
+        "sync",
+        "queue"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "合法子命令是 `view`/`stats`/`diagnose`/`queue`/`sync`/`clear`/`reset`/`enqueue`/`rebuild`/`mm …`。`deploy`、`compile` 是常见臆想词——**看到没印象的名字，先怀疑它不存在**。见 docs/04 §4.5b。",
+      "tags": [
+        "memory",
+        "slash-command",
+        "pitfall"
+      ],
+      "difficulty": 2,
+      "source": "docs/memory.md"
+    },
+    {
       "id": "L7-001",
       "level": "L7",
       "type": "single",
@@ -1953,6 +2030,30 @@
       "tags": [
         "magic-keywords",
         "thinking"
+      ],
+      "difficulty": 2,
+      "source": "docs/magic-keywords.md"
+    },
+    {
+      "id": "L7-012",
+      "level": "L7",
+      "type": "multi",
+      "stem": "以下哪些**不是** omp 的 magic keywords？",
+      "options": [
+        "brainstorm",
+        "parallel",
+        "ultrathink",
+        "chillax",
+        "jevify"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "官方词表只有五个：`ultrathink`、`chillax`、`orchestrate`、`workflowz`、`jevify`。`brainstorm`、`parallel` 听着像但不在表里。magic keyword 是**白名单**，不是描述性词汇。见 docs/04 §4.9b。",
+      "tags": [
+        "magic-keywords",
+        "pitfall"
       ],
       "difficulty": 2,
       "source": "docs/magic-keywords.md"

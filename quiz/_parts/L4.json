@@ -308,5 +308,31 @@
     ],
     "difficulty": 3,
     "source": "docs/approval-mode.md#restricted-folders"
+  },
+  {
+    "id": "L4-014",
+    "level": "L4",
+    "type": "multi",
+    "stem": "以下哪些**不是** `--mode` 的合法值？",
+    "options": [
+      "stream",
+      "websocket",
+      "plain",
+      "text",
+      "json",
+      "rpc"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "`--mode` 合法值只有五个：`text`（默认）、`json`、`rpc`、`acp`、`rpc-ui`。`stream`、`websocket`、`plain` 都是臆想词。选之前先在脑子里默念一遍那五个。见 docs/03 §3.3b。",
+    "tags": [
+      "output-mode",
+      "pitfall"
+    ],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#output-modes---mode"
   }
 ]

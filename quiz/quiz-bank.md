@@ -1,6 +1,6 @@
 # omp (oh-my-pi) 入门题库 · 可读版
 
-版本 1.0（更新于 2026-12-30）｜共 80 题 ｜ 权威副本：`quiz-bank.json`
+版本 1.0（更新于 2026-12-30）｜共 84 题 ｜ 权威副本：`quiz-bank.json`
 
 > 答案在下表里是**故意给出来的**——这份文件用于复习与讲评，不是考试卷。> 真考请用 `python3 tools/omp-quiz.py start --level L1` 或网页控制台。
 
@@ -154,7 +154,7 @@
 
 ## L2 首次会话与模型
 
-对应章节：`docs/02-会话与模型.md`｜考点：launch 路由/print 模式/模型与角色/思考档位｜共 13 题
+对应章节：`docs/02-会话与模型.md`｜考点：launch 路由/print 模式/模型与角色/思考档位｜共 14 题
 
 ### L2-001（单选｜难度 1｜标签 launch, routing, cli-basics）
 
@@ -331,6 +331,20 @@
 >
 > 出处：`docs/cli-reference.md#launch`
 
+### L2-014（多选｜难度 2｜标签 cli-basics, subcommand, pitfall）
+
+**以下哪些**不是** omp 的子命令？**
+
+- A. chat
+- B. run
+- C. go
+- D. models
+- E. update
+
+> **答案：A, B, C** — omp 的子命令是注册表里的固定集合（含 `models`、`update`、`config`、`plugin`、`skills`、`worktree` 等 60 余个）。`chat`、`run`、`go` 是**臆想词**——想发起对话请直接 `omp "..."`（走默认 launch）。反向题怎么答：先回忆真实存在的子命令，再把剩下的挑出来。见 docs/01 §1.3b、docs/02 §2.2b。
+>
+> 出处：`docs/cli-reference.md#subcommands`
+
 ## L3 会话生命周期
 
 对应章节：`docs/02-会话与模型.md`｜考点：continue/resume/restore/fork/导入/profile｜共 11 题
@@ -484,7 +498,7 @@
 
 ## L4 工具与审批
 
-对应章节：`docs/03-工具审批与配置.md`｜考点：工具白名单/审批四档/plan 模式/输出模式｜共 13 题
+对应章节：`docs/03-工具审批与配置.md`｜考点：工具白名单/审批四档/plan 模式/输出模式｜共 14 题
 
 ### L4-001（单选｜难度 2｜标签 approval-mode, safety, defaults）
 
@@ -660,6 +674,21 @@
 >
 > 出处：`docs/approval-mode.md#restricted-folders`
 
+### L4-014（多选｜难度 2｜标签 output-mode, pitfall）
+
+**以下哪些**不是** `--mode` 的合法值？**
+
+- A. stream
+- B. websocket
+- C. plain
+- D. text
+- E. json
+- F. rpc
+
+> **答案：A, B, C** — `--mode` 合法值只有五个：`text`（默认）、`json`、`rpc`、`acp`、`rpc-ui`。`stream`、`websocket`、`plain` 都是臆想词。选之前先在脑子里默念一遍那五个。见 docs/03 §3.3b。
+>
+> 出处：`docs/cli-reference.md#output-modes---mode`
+
 ## L5 配置与上下文
 
 对应章节：`docs/03-工具审批与配置.md`｜考点：config.yml/profile 隔离/PI_* 环境变量/上下文文件｜共 11 题
@@ -812,7 +841,7 @@
 
 ## L6 扩展生态
 
-对应章节：`docs/04-扩展与进阶工作流.md`｜考点：插件与市场/MCP/custom tools/记忆/子代理｜共 10 题
+对应章节：`docs/04-扩展与进阶工作流.md`｜考点：插件与市场/MCP/custom tools/记忆/子代理｜共 11 题
 
 ### L6-001（单选｜难度 2｜标签 mcp, config, paths）
 
@@ -948,9 +977,23 @@
 >
 > 出处：`docs/cli-reference.md#subcommands`
 
+### L6-011（多选｜难度 2｜标签 memory, slash-command, pitfall）
+
+**以下哪些**不是** `/memory` 的合法子命令？**
+
+- A. deploy
+- B. compile
+- C. view
+- D. sync
+- E. queue
+
+> **答案：A, B** — 合法子命令是 `view`/`stats`/`diagnose`/`queue`/`sync`/`clear`/`reset`/`enqueue`/`rebuild`/`mm …`。`deploy`、`compile` 是常见臆想词——**看到没印象的名字，先怀疑它不存在**。见 docs/04 §4.5b。
+>
+> 出处：`docs/memory.md`
+
 ## L7 进阶工作流
 
-对应章节：`docs/04-扩展与进阶工作流.md`｜考点：prewalk/goal mode/magic keywords/headless 编排/rpc｜共 11 题
+对应章节：`docs/04-扩展与进阶工作流.md`｜考点：prewalk/goal mode/magic keywords/headless 编排/rpc｜共 12 题
 
 ### L7-001（单选｜难度 2｜标签 prewalk, handoff, workflow）
 
@@ -1095,6 +1138,20 @@
 - D. 切换到 plan 模式
 
 > **答案：A** — `ultrathink` 加、`chillax` 减——`chillax` 会把 thinking 降到最低档，且**从不**提高档位、也不打开 thinking。见 docs/04 §4.9b。
+>
+> 出处：`docs/magic-keywords.md`
+
+### L7-012（多选｜难度 2｜标签 magic-keywords, pitfall）
+
+**以下哪些**不是** omp 的 magic keywords？**
+
+- A. brainstorm
+- B. parallel
+- C. ultrathink
+- D. chillax
+- E. jevify
+
+> **答案：A, B** — 官方词表只有五个：`ultrathink`、`chillax`、`orchestrate`、`workflowz`、`jevify`。`brainstorm`、`parallel` 听着像但不在表里。magic keyword 是**白名单**，不是描述性词汇。见 docs/04 §4.9b。
 >
 > 出处：`docs/magic-keywords.md`
 

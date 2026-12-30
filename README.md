@@ -45,7 +45,7 @@ omp-tutorial/
 │   ├── 04-扩展与进阶工作流.md        L6 + L7
 │   └── facts.md                  ← 事实卡片：命令/参数/配置项/环境变量一览（带出处）
 ├── quiz/
-│   ├── quiz-bank.json           ← 题库（机器可读，唯一权威副本，80 题）
+│   ├── quiz-bank.json           ← 题库（机器可读，唯一权威副本，84 题）
 │   ├── quiz-bank.md             ← 题库（人类可读版，由脚本从 JSON 生成）
 │   ├── build-bank.py            ← 装配器：_parts/L*.json → quiz-bank.json + .md
 │   └── _parts/L1.json … L7.json ← 题库分片（改题改这里，再跑 build-bank.py）
@@ -76,9 +76,20 @@ omp-tutorial/
 | **L6** | 扩展生态 | 04 | 插件/市场、custom tools、MCP、记忆、子代理 |
 | **L7** | 进阶工作流 | 04 | prewalk、goal mode、magic keywords、headless 编排、rpc 移动端协同 |
 
-**当前体量**：4 篇正文共 1456 行 ｜ 事实卡片 337 行 ｜ 题库 80 题（单选 57 / 多选 23，难度 1:2:3 = 14:36:30）。
+### 多选题排除法（拿分纪律）
+
+历史 15 道错题里有 **5 道是"勾了不存在的选项"**：`apt-get install oh-my-pi`、stdin「必须加 `-`」、
+`--no-extensions` 让 `-e` 失效、`/memory deploy`、`yolo-please`。这不是知识漏洞，是勾选纪律问题。
+
+1. **先默写名单** —— 题问合法值集合时，先在脑子里把清单列全
+   （如 `--mode` = text / json / rpc / acp / rpc-ui；`/memory` = view/stats/diagnose/queue/sync/clear/reset/enqueue/rebuild/mm）。
+2. **逐项问"它真存在吗"** —— 没印象的名字**优先当不存在**处理，尤其是 `deploy`/`compile`/`yolo-please` 这类"听着很合理"的词。
+3. **数一遍勾了几个** —— 题干说"哪些"时正确项 ≥2，但**永远留一个不勾**：末位往往是臆想项。
+
+**当前体量**：4 篇正文共 1478 行 ｜ 事实卡片 337 行 ｜ 题库 84 题（单选 57 / 多选 27，难度 1:2:3 = 14:40:30）。
+**迭代记录**：第 1 轮按 15 道错题补了 8 个速查小节、题库 72→80 题；第 2 轮针对「多选多勾」专项补了 4 道反向存在性题，题库 80→84 题（见 `iteration-log.md`）。
 **迭代记录**：第 1 轮已落地 —— 按 15 道错题在正文补了 8 个速查小节、题库补了 8 道新题并重写 15 道错题的解析（见 `iteration-log.md`）。
-**各级题量**：L1 11 ｜ L2 13 ｜ L3 11 ｜ L4 13 ｜ L5 11 ｜ L6 10 ｜ L7 11。题库改动走 `python3 quiz/build-bank.py`（自带校验）。
+**各级题量**：L1 11 ｜ L2 14 ｜ L3 11 ｜ L4 14 ｜ L5 11 ｜ L6 11 ｜ L7 12。
 
 **每章结构统一**：`本章目标 → 关键概念 → 动手实操 → 常见坑 → 自测清单 → 延伸阅读`。
 「自测清单」就是该章出题的依据。

@@ -208,6 +208,8 @@
     .btn { width: 100%; }
     .row .btn { flex: 1 1 auto; }
   }
+  .q-tip { margin: 8px 0 2px; padding: 8px 10px; border-left: 3px solid #3d7dd8;
+           background: #131a22; color: #9fb3c8; font-size: 13px; border-radius: 0 6px 6px 0; }
 </style>
 </head>
 <body>
@@ -472,6 +474,9 @@ function renderQuiz() {
   html += '<span class="badge' + (isMulti ? " type-multi" : "") + '">' + (isMulti ? "多选" : "单选") + "</span>";
   html += "</div>";
   html += '<div class="q-stem">' + fmtText(q.stem) + "</div>";
+  if (isMulti) {
+    html += '<div class="q-tip">💡 多选排除法：先默写合法清单 → 逐项问「它真存在吗」→ 没印象的名字优先当不存在</div>';
+  }
   html += '<div class="opts" id="optBox">';
   (q.options || []).forEach(function (opt, i) {
     html += '<button class="opt" data-i="' + i + '"><span class="k">' + (LETTERS[i] || i + 1) +
@@ -686,7 +691,29 @@ function buildFeedbackMarkdown() {
   });
   md += "\n";
 
-  md += "## 2. 错题回顾（自动生成）\n\n";
+  md += "## 2. 本轮错题（自动生成）\n\n";
+  var thisRoundWrong = session.filter(function (x) { return !x.ok; });
+  if (!thisRoundWrong.length) {
+    md += "（本轮没有错题）\n\n";
+  } else {
+    thisRoundWrong.forEach(function (x, i) {
+      var q = QUESTIONS.filter(function (y) { return y.id === x.id; })[0];
+      if (!q) return;
+      md += (i + 1) + ". **" + x.id + "**（级别 " + x.level + " ｜ 难度 " + (q.difficulty || 1) +
+        " ｜ 标签：" + ((x.tags || []).join("、") || "—") + "）\n";
+      md += "   - 题干：" + q.stem + "\n";
+      md += "   - 你的选择：" + lettersOf(x.picks || []) +
+        " ｜ 正确答案：" + lettersOf(q.answer || []) + "\n";
+      md += "   - 解析：" + (q.explanation || "（题库未提供解析）") + "\n";
+      var ch2 = levelChapters(q.level);
+      if (ch2.length) md += "   - 对应章节：" + ch2.map(function (c) { return "docs/" + c; }).join("、") + "\n";
+    });
+    md += "\n";
+  }
+
+  md += "## 2b. 错题本（累计曾错 · 自动生成）\n\n";
+  md += "> 注意：本节是**历史累计**的错题本（含本轮之前就做错的题），不是本轮错题；\n"
+  md += "> 本轮错题请看 §2。导入脚本按「本轮错题」判定本轮成绩。\n\n";
   if (!wrongIds.length) {
     md += "（暂无错题）\n\n";
   } else {
@@ -699,7 +726,7 @@ function buildFeedbackMarkdown() {
       md += "   - 你的选择：" + lettersOf((st.wrong[id].picks || [])) +
         " ｜ 正确答案：" + lettersOf(q.answer || []) + "\n";
       md += "   - 解析：" + (q.explanation || "（题库未提供解析）") + "\n";
-      var ch = chaptersOfTags(q.tags || []);
+      var ch = levelChapters(q.level);
       if (ch.length) md += "   - 对应章节：" + ch.map(function (c) { return "docs/" + c; }).join("、") + "\n";
     });
     md += "\n";

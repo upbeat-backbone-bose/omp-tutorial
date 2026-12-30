@@ -263,5 +263,29 @@
     ],
     "difficulty": 2,
     "source": "docs/magic-keywords.md"
+  },
+  {
+    "id": "L7-012",
+    "level": "L7",
+    "type": "multi",
+    "stem": "以下哪些**不是** omp 的 magic keywords？",
+    "options": [
+      "brainstorm",
+      "parallel",
+      "ultrathink",
+      "chillax",
+      "jevify"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "explanation": "官方词表只有五个：`ultrathink`、`chillax`、`orchestrate`、`workflowz`、`jevify`。`brainstorm`、`parallel` 听着像但不在表里。magic keyword 是**白名单**，不是描述性词汇。见 docs/04 §4.9b。",
+    "tags": [
+      "magic-keywords",
+      "pitfall"
+    ],
+    "difficulty": 2,
+    "source": "docs/magic-keywords.md"
   }
 ]

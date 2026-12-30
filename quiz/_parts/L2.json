@@ -307,5 +307,31 @@
     ],
     "difficulty": 2,
     "source": "docs/cli-reference.md#launch"
+  },
+  {
+    "id": "L2-014",
+    "level": "L2",
+    "type": "multi",
+    "stem": "以下哪些**不是** omp 的子命令？",
+    "options": [
+      "chat",
+      "run",
+      "go",
+      "models",
+      "update"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "omp 的子命令是注册表里的固定集合（含 `models`、`update`、`config`、`plugin`、`skills`、`worktree` 等 60 余个）。`chat`、`run`、`go` 是**臆想词**——想发起对话请直接 `omp \"...\"`（走默认 launch）。反向题怎么答：先回忆真实存在的子命令，再把剩下的挑出来。见 docs/01 §1.3b、docs/02 §2.2b。",
+    "tags": [
+      "cli-basics",
+      "subcommand",
+      "pitfall"
+    ],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#subcommands"
   }
 ]

@@ -235,5 +235,30 @@
     ],
     "difficulty": 2,
     "source": "docs/cli-reference.md#subcommands"
+  },
+  {
+    "id": "L6-011",
+    "level": "L6",
+    "type": "multi",
+    "stem": "以下哪些**不是** `/memory` 的合法子命令？",
+    "options": [
+      "deploy",
+      "compile",
+      "view",
+      "sync",
+      "queue"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "explanation": "合法子命令是 `view`/`stats`/`diagnose`/`queue`/`sync`/`clear`/`reset`/`enqueue`/`rebuild`/`mm …`。`deploy`、`compile` 是常见臆想词——**看到没印象的名字，先怀疑它不存在**。见 docs/04 §4.5b。",
+    "tags": [
+      "memory",
+      "slash-command",
+      "pitfall"
+    ],
+    "difficulty": 2,
+    "source": "docs/memory.md"
   }
 ]
