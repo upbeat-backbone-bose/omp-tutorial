@@ -1,6 +1,6 @@
 # omp (oh-my-pi) 入门教程 · 课程规格书（唯一事实源 / CURRICULUM）
 
-> 本文件由维护者维护。课程分级、题库 schema、迭代协议以本文为准。
+> 本文件由主会话维护，**所有子代理只读**。课程分级、题库 schema、迭代协议以本文为准。
 > 上游项目：`can1357/oh-my-pi`（Rust 写的 coding agent，42k★，Stencil Labs 出品）
 > 官网安装：`curl -fsSL https://omp.sh/install | sh`；npm/bun 包 `@oh-my-pi/pi-coding-agent`
 > 状态目录 `~/.omp`（`$PI_CONFIG_DIR` 可改）；卸载 `... | sh -s -- --uninstall`（加 `--purge` 连状态一起删）
@@ -69,7 +69,7 @@
 - `id` 全局唯一；`answer` 下标必须在 `options` 范围内；`single` 的 answer 长度必须为 1。
 - `options` 内容互不相同；`stem` 全局去重后不得重复。
 - `difficulty` ∈ {1,2,3}；`tags` 非空。
-- **答案必须正确**（发布前人工抽查验收），不得臆造。
+- **答案必须正确**（主会话抽查验收），不得臆造。
 
 ---
 
@@ -95,16 +95,16 @@
 
 ---
 
-## 4. 文件所有权矩阵（协作分工）
+## 4. 文件所有权矩阵（子代理不得越界）
 
 | 文件 | 归属 |
 |---|---|
-| `docs/01-安装与第一课.md` `docs/02-会话与模型.md` `docs/03-工具审批与配置.md` `docs/04-扩展与进阶工作流.md` `docs/facts.md` | **内容作者** |
-| `quiz/quiz-bank.json` `quiz/quiz-bank.md` | **题库作者** |
-| `tools/omp-quiz.py` `tools/build-console.py` `tools/feedback-template.md` `tools/console.template.html` `iteration-log.md` | **工具作者** |
-| `README.md` `CURRICULUM.md` `verify.py` | **维护者** |
+| `docs/01-安装与第一课.md` `docs/02-会话与模型.md` `docs/03-工具审批与配置.md` `docs/04-扩展与进阶工作流.md` `docs/facts.md` | **内容代理** |
+| `quiz/quiz-bank.json` `quiz/quiz-bank.md` | **题库代理** |
+| `tools/omp-quiz.py` `tools/build-console.py` `tools/feedback-template.md` `tools/console.template.html` `iteration-log.md` | **工具代理** |
+| `README.md` `CURRICULUM.md` `verify.py` | **主会话（禁止子代理写）** |
 
-跨部分只读引用；修改他人负责的文件前先协调。
+跨代理只读引用，禁止修改他方文件。
 
 ---
 

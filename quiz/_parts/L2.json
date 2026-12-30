@@ -4,10 +4,21 @@
     "level": "L2",
     "type": "single",
     "stem": "执行 `omp \"fix the build\"` 会发生什么？",
-    "options": ["启动一个交互会话，把这句话作为首条消息发给模型", "把 \"fix\" 当成子命令，剩下报错", "打印帮助信息", "进入插件市场"],
-    "answer": [0],
-    "explanation": "当第一个位置参数**不是**注册的子命令时，omp 走默认的 `launch` 命令，把它当会话初始消息。所以 `omp \"fix the build\"` 是正常起会话，`omp models` 才是跑子命令。",
-    "tags": ["launch", "routing", "cli-basics"],
+    "options": [
+      "启动一个交互会话，把这句话作为首条消息发给模型",
+      "把 \"fix\" 当成子命令，剩下报错",
+      "打印帮助信息",
+      "进入插件市场"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "当第一个位置参数**不是**注册的子命令时，omp 走默认的 `launch` 命令，把它当会话初始消息。所以 `omp \"fix the build\"` 是正常起会话，`omp models` 才是跑子命令。\n⚠️ **排除法**：只有 `omp models` 这种**注册子命令**才会分流；\"fix the build\" 不是子命令 → 当提示词走 launch（见 docs/02 §2.2b）。",
+    "tags": [
+      "launch",
+      "routing",
+      "cli-basics"
+    ],
     "difficulty": 1,
     "source": "docs/cli-reference.md#launch"
   },
@@ -16,10 +27,21 @@
     "level": "L2",
     "type": "single",
     "stem": "执行 `omp --cwd /some/dir update` 时，`--cwd` 会怎样？",
-    "options": ["被剥离，不生效——launch 专属 flag 出现在其它子命令前只会被丢弃", "生效，update 在 /some/dir 里跑", "报错说 flag 与子命令冲突", "让 update 进入交互模式"],
-    "answer": [0],
-    "explanation": "注册子命令可以跟在 launch flag 后面，但**只属于 launch 的 flag 在其它子命令前会被剥离而不是应用**。`--cwd` 就是 launch-only flag，所以它被丢掉。",
-    "tags": ["routing", "cli-basics", "cwd"],
+    "options": [
+      "被剥离，不生效——launch 专属 flag 出现在其它子命令前只会被丢弃",
+      "生效，update 在 /some/dir 里跑",
+      "报错说 flag 与子命令冲突",
+      "让 update 进入交互模式"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "注册子命令可以跟在 launch flag 后面，但**只属于 launch 的 flag 在其它子命令前会被剥离而不是应用**。`--cwd` 就是 launch-only flag，所以它被丢掉。\n⚠️ **排除法**：`--cwd` 是 launch-only 旗标，出现在子命令前会被剥离；真正在子命令路由前就生效的是 `--profile`（见 docs/02 §2.2b）。",
+    "tags": [
+      "routing",
+      "cli-basics",
+      "cwd"
+    ],
     "difficulty": 3,
     "source": "docs/cli-reference.md#launch"
   },
@@ -28,10 +50,20 @@
     "level": "L2",
     "type": "single",
     "stem": "命令里写了 `--` 之后的内容会被怎么解释？",
-    "options": ["全部当字面消息文本，即使看起来像 flag", "当作未知 flag 并报错", "被丢弃", "当作子命令名"],
-    "answer": [0],
-    "explanation": "`--` 结束 flag 解析，其后内容一律是字面消息文本。写 `omp -p \"--help\"` 时想表达的正是「让模型看到 --help 这个字符串」。",
-    "tags": ["cli-basics", "quoting"],
+    "options": [
+      "全部当字面消息文本，即使看起来像 flag",
+      "当作未知 flag 并报错",
+      "被丢弃",
+      "当作子命令名"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "`--` 结束 flag 解析，其后内容一律是字面消息文本。写 `omp -p \"--help\"` 时想表达的正是「让模型看到 --help 这个字符串」。\n⚠️ **排除法**：`--` 之后没有旗标解析，只有字面文本；想让模型看到 `--help` 字样就得写 `omp -p \"--help\"`（见 docs/02 §2.2b）。",
+    "tags": [
+      "cli-basics",
+      "quoting"
+    ],
     "difficulty": 2,
     "source": "docs/cli-reference.md#launch"
   },
@@ -46,9 +78,17 @@
       "stdin 文本、文本附件和第一个位置消息会合并成初始提示词",
       "想用 stdin 传提示词必须加 `-` 前缀"
     ],
-    "answer": [0, 1, 2],
-    "explanation": "官方原文：非 TTY stdin 自动读到 EOF 作为提示词文本，**不要**加 `-` 标记；`@path` 附加文件/图片；stdin 文本 + 附件 + 第一个位置消息合并为初始提示词，其余位置消息作为后续轮次发送。`必须加 -` 是常见误解。",
-    "tags": ["stdin", "attachments", "launch"],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "官方原文：非 TTY stdin 自动读到 EOF 作为提示词文本，**不要**加 `-` 标记；`@path` 附加文件/图片；stdin 文本 + 附件 + 第一个位置消息合并为初始提示词，其余位置消息作为后续轮次发送。`必须加 -` 是常见误解。\n⚠️ **不该选的是 D**：官方明确「不要**加** `-` 标记」——非 TTY stdin 自动读到 EOF 当提示词。多选题先逐项排除，再数勾选个数（见 docs/02 §2.2b、§2.4）。",
+    "tags": [
+      "stdin",
+      "attachments",
+      "launch"
+    ],
     "difficulty": 2,
     "source": "docs/cli-reference.md#launch"
   },
@@ -57,10 +97,20 @@
     "level": "L2",
     "type": "single",
     "stem": "下列哪种模型指定方式**一定**匹配得上？",
-    "options": ["`--model openai/gpt-5.2`（带 provider 时 id 必须完全精确）", "`--model gpt-5.2`（带 provider 前缀省略）", "`--model provider/gpt`", "`--model gpt5.2`（去掉横线）"],
-    "answer": [0],
+    "options": [
+      "`--model openai/gpt-5.2`（带 provider 时 id 必须完全精确）",
+      "`--model gpt-5.2`（带 provider 前缀省略）",
+      "`--model provider/gpt`",
+      "`--model gpt5.2`（去掉横线）"
+    ],
+    "answer": [
+      0
+    ],
     "explanation": "不带 provider 时是模糊匹配（`opus`、`gpt-5.2` 都能命中）；**一旦带上 provider，id 必须完全精确**，`openai/gpt-5.2` 才对，写成 `gpt-5.2` 反而匹配不上。",
-    "tags": ["model", "providers"],
+    "tags": [
+      "model",
+      "providers"
+    ],
     "difficulty": 2,
     "source": "docs/cli-reference.md#launch-flags"
   },
@@ -69,10 +119,21 @@
     "level": "L2",
     "type": "single",
     "stem": "`--provider` 这个 flag 现在的定位是？",
-    "options": ["已属 legacy，新写法一律用 `--model`", "唯一的模型选择方式", "仅用于设置 API key", "只在 print 模式下可用"],
-    "answer": [0],
+    "options": [
+      "已属 legacy，新写法一律用 `--model`",
+      "唯一的模型选择方式",
+      "仅用于设置 API key",
+      "只在 print 模式下可用"
+    ],
+    "answer": [
+      0
+    ],
     "explanation": "CLI 参考明确标注 `--provider`（legacy；prefer `--model`）。新脚本请用 `--model`，避免 provider 前缀带来的精确匹配坑。",
-    "tags": ["model", "providers", "legacy"],
+    "tags": [
+      "model",
+      "providers",
+      "legacy"
+    ],
     "difficulty": 2,
     "source": "docs/cli-reference.md#launch-flags"
   },
@@ -81,10 +142,25 @@
     "level": "L2",
     "type": "multi",
     "stem": "以下哪些是 `--thinking` 的合法取值？",
-    "options": ["off", "minimal", "high", "max", "verbose", "turbo"],
-    "answer": [0, 1, 2, 3],
+    "options": [
+      "off",
+      "minimal",
+      "high",
+      "max",
+      "verbose",
+      "turbo"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
     "explanation": "合法档位：`off`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`、`auto`。`verbose` / `turbo` 不是它的取值（`auto` 才是自动档）。",
-    "tags": ["thinking", "model"],
+    "tags": [
+      "thinking",
+      "model"
+    ],
     "difficulty": 1,
     "source": "docs/cli-reference.md#launch-flags"
   },
@@ -99,9 +175,17 @@
       "`--hide-thinking` 会让模型停止推理",
       "`--external-thinking` 用私有草稿本并可能触发供应商的安全判定"
     ],
-    "answer": [0, 1, 3],
+    "answer": [
+      0,
+      1,
+      3
+    ],
     "explanation": "`--hide-thinking` 纯显示层；`--print-thoughts` 影响 print 模式文本；`--external-thinking` 官方标注「use at your own risk: providers have flagged this request shape as abuse」。**隐藏显示 ≠ 关闭思考**，这是高频误解。",
-    "tags": ["thinking", "print-mode", "risk"],
+    "tags": [
+      "thinking",
+      "print-mode",
+      "risk"
+    ],
     "difficulty": 3,
     "source": "docs/cli-reference.md#launch-flags"
   },
@@ -110,10 +194,22 @@
     "level": "L2",
     "type": "single",
     "stem": "print 模式下运行触发了 `--max-cost` 预算闸门，进程退出码是什么？",
-    "options": ["3（提示走 stderr，JSON 模式下是 cost-gate notice，且不打印答案）", "0（当作正常完成）", "1", "2"],
-    "answer": [0],
+    "options": [
+      "3（提示走 stderr，JSON 模式下是 cost-gate notice，且不打印答案）",
+      "0（当作正常完成）",
+      "1",
+      "2"
+    ],
+    "answer": [
+      0
+    ],
     "explanation": "官方原文：被 `--max-cost` 停下的运行退出码是 **3**；提示信息走 stderr（JSON 模式下为 `cost-gate` notice），不会打印答案。CI 里可以用退出码区分「预算耗尽」和「正常完成」。",
-    "tags": ["print-mode", "cost", "exit-code", "ci"],
+    "tags": [
+      "print-mode",
+      "cost",
+      "exit-code",
+      "ci"
+    ],
     "difficulty": 3,
     "source": "docs/cli-reference.md#headless--print-mode"
   },
@@ -128,9 +224,15 @@
       "自动转成持久会话可继续 --continue",
       "把结果写进 ~/.omp 并提示你 resume"
     ],
-    "answer": [0],
+    "answer": [
+      0
+    ],
     "explanation": "print 模式默认单发：提示词处理完就处置会话，**连带取消**它起的后台任务（bash / task）。想等后台任务要用 `--wait-async`（或 `async.printWake: true`）。",
-    "tags": ["print-mode", "async", "background-jobs"],
+    "tags": [
+      "print-mode",
+      "async",
+      "background-jobs"
+    ],
     "difficulty": 3,
     "source": "docs/cli-reference.md#headless--print-mode"
   },
@@ -139,11 +241,71 @@
     "level": "L2",
     "type": "single",
     "stem": "想 unattended（无人值守）地做「先规划再实施」，正确做法是？",
-    "options": ["用 `--plan-yolo`", "打开 `plan.defaultOnStartup` 配置项", "加 `--thinking max`", "用 `--mode json`"],
-    "answer": [0],
+    "options": [
+      "用 `--plan-yolo`",
+      "打开 `plan.defaultOnStartup` 配置项",
+      "加 `--thinking max`",
+      "用 `--mode json`"
+    ],
+    "answer": [
+      0
+    ],
     "explanation": "`plan.defaultOnStartup` 在 print 模式**被忽略**（没有 plan 审阅界面）。官方指引：无人值守的规划+实现请用 `--plan-yolo`——先只读规划、自动批准模型提案，再切到执行目标实施。",
-    "tags": ["print-mode", "plan-mode", "ci"],
+    "tags": [
+      "print-mode",
+      "plan-mode",
+      "ci"
+    ],
     "difficulty": 3,
     "source": "docs/cli-reference.md#headless--print-mode"
+  },
+  {
+    "id": "L2-012",
+    "level": "L2",
+    "type": "single",
+    "stem": "下面哪个旗标即使出现在子命令前面，**仍然会生效**？",
+    "options": [
+      "--profile",
+      "--cwd",
+      "--add-dir",
+      "--thinking"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "官方原文：其它 launch-only 旗标在子命令前会被剥离；而 `--profile` 在**子命令路由之前**就生效，所以 `omp --profile work config` 里的 config 读的是 work 这套配置。见 docs/02 §2.2b。",
+    "tags": [
+      "routing",
+      "profile",
+      "cli-basics"
+    ],
+    "difficulty": 3,
+    "source": "docs/cli-reference.md#launch"
+  },
+  {
+    "id": "L2-013",
+    "level": "L2",
+    "type": "multi",
+    "stem": "关于「提示词从哪来」，下列说法正确的有哪些？",
+    "options": [
+      "stdin 文本、文本附件与第一个位置消息会合并成初始提示词",
+      "其余位置消息会作为后续轮次发送",
+      "非 TTY 的 stdin 需要加 `-` 标记才是提示词",
+      "管道输入且未指定 `--mode` 时会选择 print 模式"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "官方原文：非 TTY stdin 自动读到 EOF 作为提示词文本，**不要**加 `-` 标记；stdin + 附件 + 第一个位置消息合并为初始提示词，其余位置消息作为后续轮次；管道输入且未给 `--mode` 时按 print 模式处理。见 docs/02 §2.2b、§2.4。",
+    "tags": [
+      "stdin",
+      "attachments",
+      "launch",
+      "print-mode"
+    ],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#launch"
   }
 ]

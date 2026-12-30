@@ -278,11 +278,36 @@
         1,
         2
       ],
-      "explanation": "官方支持安装脚本、bun/npm（scoped 包）、Homebrew tap（can1357/tap/omp）、Nix（`nix profile add github:can1357/oh-my-pi/nix-release`）、mise 等。`apt-get install oh-my-pi` 不存在——Debian/Ubuntu 官方渠道没有这个包。",
+      "explanation": "官方支持安装脚本、bun/npm（scoped 包）、Homebrew tap（can1357/tap/omp）、Nix（`nix profile add github:can1357/oh-my-pi/nix-release`）、mise 等。`apt-get install oh-my-pi` 不存在——Debian/Ubuntu 官方渠道没有这个包。\n⚠️ **本题只有 3 个正确项**：官方 README 给的是安装脚本 / bun·npm / Homebrew / Nix / mise 这一族；`apt-get` / `pip` / `cargo` 都不是官方渠道（详见 docs/01 §1.3b「不存在的安装渠道」）。",
       "tags": [
         "install",
         "npm",
         "nix"
+      ],
+      "difficulty": 2,
+      "source": "README.md"
+    },
+    {
+      "id": "L1-011",
+      "level": "L1",
+      "type": "multi",
+      "stem": "以下哪些安装渠道**官方并不提供**（敲了只会白折腾）？",
+      "options": [
+        "apt-get install oh-my-pi",
+        "npm install -g oh-my-pi",
+        "cargo install oh-my-pi",
+        "curl -fsSL https://omp.sh/install | sh"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Debian/Ubuntu 官方渠道没有这个包；npm 包名是 scoped 的 `@oh-my-pi/pi-coding-agent`；项目虽是 Rust 但没发到 crates.io。而官方安装脚本是真实存在的渠道。见 docs/01 §1.3b。",
+      "tags": [
+        "install",
+        "npm",
+        "pitfall"
       ],
       "difficulty": 2,
       "source": "README.md"
@@ -301,7 +326,7 @@
       "answer": [
         0
       ],
-      "explanation": "当第一个位置参数**不是**注册的子命令时，omp 走默认的 `launch` 命令，把它当会话初始消息。所以 `omp \"fix the build\"` 是正常起会话，`omp models` 才是跑子命令。",
+      "explanation": "当第一个位置参数**不是**注册的子命令时，omp 走默认的 `launch` 命令，把它当会话初始消息。所以 `omp \"fix the build\"` 是正常起会话，`omp models` 才是跑子命令。\n⚠️ **排除法**：只有 `omp models` 这种**注册子命令**才会分流；\"fix the build\" 不是子命令 → 当提示词走 launch（见 docs/02 §2.2b）。",
       "tags": [
         "launch",
         "routing",
@@ -324,7 +349,7 @@
       "answer": [
         0
       ],
-      "explanation": "注册子命令可以跟在 launch flag 后面，但**只属于 launch 的 flag 在其它子命令前会被剥离而不是应用**。`--cwd` 就是 launch-only flag，所以它被丢掉。",
+      "explanation": "注册子命令可以跟在 launch flag 后面，但**只属于 launch 的 flag 在其它子命令前会被剥离而不是应用**。`--cwd` 就是 launch-only flag，所以它被丢掉。\n⚠️ **排除法**：`--cwd` 是 launch-only 旗标，出现在子命令前会被剥离；真正在子命令路由前就生效的是 `--profile`（见 docs/02 §2.2b）。",
       "tags": [
         "routing",
         "cli-basics",
@@ -347,7 +372,7 @@
       "answer": [
         0
       ],
-      "explanation": "`--` 结束 flag 解析，其后内容一律是字面消息文本。写 `omp -p \"--help\"` 时想表达的正是「让模型看到 --help 这个字符串」。",
+      "explanation": "`--` 结束 flag 解析，其后内容一律是字面消息文本。写 `omp -p \"--help\"` 时想表达的正是「让模型看到 --help 这个字符串」。\n⚠️ **排除法**：`--` 之后没有旗标解析，只有字面文本；想让模型看到 `--help` 字样就得写 `omp -p \"--help\"`（见 docs/02 §2.2b）。",
       "tags": [
         "cli-basics",
         "quoting"
@@ -371,7 +396,7 @@
         1,
         2
       ],
-      "explanation": "官方原文：非 TTY stdin 自动读到 EOF 作为提示词文本，**不要**加 `-` 标记；`@path` 附加文件/图片；stdin 文本 + 附件 + 第一个位置消息合并为初始提示词，其余位置消息作为后续轮次发送。`必须加 -` 是常见误解。",
+      "explanation": "官方原文：非 TTY stdin 自动读到 EOF 作为提示词文本，**不要**加 `-` 标记；`@path` 附加文件/图片；stdin 文本 + 附件 + 第一个位置消息合并为初始提示词，其余位置消息作为后续轮次发送。`必须加 -` 是常见误解。\n⚠️ **不该选的是 D**：官方明确「不要**加** `-` 标记」——非 TTY stdin 自动读到 EOF 当提示词。多选题先逐项排除，再数勾选个数（见 docs/02 §2.2b、§2.4）。",
       "tags": [
         "stdin",
         "attachments",
@@ -548,6 +573,55 @@
       "source": "docs/cli-reference.md#headless--print-mode"
     },
     {
+      "id": "L2-012",
+      "level": "L2",
+      "type": "single",
+      "stem": "下面哪个旗标即使出现在子命令前面，**仍然会生效**？",
+      "options": [
+        "--profile",
+        "--cwd",
+        "--add-dir",
+        "--thinking"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "官方原文：其它 launch-only 旗标在子命令前会被剥离；而 `--profile` 在**子命令路由之前**就生效，所以 `omp --profile work config` 里的 config 读的是 work 这套配置。见 docs/02 §2.2b。",
+      "tags": [
+        "routing",
+        "profile",
+        "cli-basics"
+      ],
+      "difficulty": 3,
+      "source": "docs/cli-reference.md#launch"
+    },
+    {
+      "id": "L2-013",
+      "level": "L2",
+      "type": "multi",
+      "stem": "关于「提示词从哪来」，下列说法正确的有哪些？",
+      "options": [
+        "stdin 文本、文本附件与第一个位置消息会合并成初始提示词",
+        "其余位置消息会作为后续轮次发送",
+        "非 TTY 的 stdin 需要加 `-` 标记才是提示词",
+        "管道输入且未指定 `--mode` 时会选择 print 模式"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "官方原文：非 TTY stdin 自动读到 EOF 作为提示词文本，**不要**加 `-` 标记；stdin + 附件 + 第一个位置消息合并为初始提示词，其余位置消息作为后续轮次；管道输入且未给 `--mode` 时按 print 模式处理。见 docs/02 §2.2b、§2.4。",
+      "tags": [
+        "stdin",
+        "attachments",
+        "launch",
+        "print-mode"
+      ],
+      "difficulty": 2,
+      "source": "docs/cli-reference.md#launch"
+    },
+    {
       "id": "L3-001",
       "level": "L3",
       "type": "single",
@@ -561,7 +635,7 @@
       "answer": [
         0
       ],
-      "explanation": "`--resume [id]` 的 id 可选：不给值时打开选择器，给值时按 ID 前缀或路径恢复。`--continue` 才是「恢复最近一次会话」那一个。",
+      "explanation": "`--resume [id]` 的 id 可选：不给值时打开选择器，给值时按 ID 前缀或路径恢复。`--continue` 才是「恢复最近一次会话」那一个。\n⚠️ **记忆锚点**：`--resume` 不给值 = **弹选择器**；`--continue` 才是「续最近一次」；`--restore` 多干一件事（接着上次崩溃没做完的活）。见 docs/02 §2.6b 矩阵。",
       "tags": [
         "session",
         "resume"
@@ -611,7 +685,7 @@
         3,
         4
       ],
-      "explanation": "官方原文：`--continue`、`--resume`、`--restore`、`--fork` 以及外部会话导入都**需要持久化**，不能配 `--no-session`；`--from-claude`/`--from-codex` 本身还要求持久化。",
+      "explanation": "官方原文：`--continue`、`--resume`、`--restore`、`--fork` 以及外部会话导入都**需要持久化**，不能配 `--no-session`；`--from-claude`/`--from-codex` 本身还要求持久化。\n⚠️ **记忆锚点**：凡是要「读回以前会话」的旗标（continue / resume / restore / fork / 导入）**都需要持久化**，所以与 `--no-session` 天生互斥——是 5 个全选，不是 2 个。见 docs/02 §2.6b。",
       "tags": [
         "session",
         "no-session",
@@ -788,6 +862,29 @@
       "source": "docs/session-operations-export-share-fork-resume.md"
     },
     {
+      "id": "L3-011",
+      "level": "L3",
+      "type": "single",
+      "stem": "`--resume`、`--continue`、`--restore` 三者中，**不带任何值就会弹出选择器**的是哪个？",
+      "options": [
+        "--resume",
+        "--continue",
+        "--restore",
+        "三者都会弹"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`--resume [id]` 的 id 可选，不给值时打开选择器；`--continue` 直接续最近一次会话；`--restore` 则在恢复后接着上次崩溃时没干完的活（且只支持交互模式）。见 docs/02 §2.6b。",
+      "tags": [
+        "session",
+        "resume",
+        "restore"
+      ],
+      "difficulty": 2,
+      "source": "docs/session-operations-export-share-fork-resume.md"
+    },
+    {
       "id": "L4-001",
       "level": "L4",
       "type": "single",
@@ -801,7 +898,7 @@
       "answer": [
         0
       ],
-      "explanation": "上游 approval-mode.md 的模式表：yolo 是 **default**，自动批准 read/write/exec，不提示任何东西。always-ask 才只自动批准 read。默认档位不是 always-ask——这是最该记住的一条。",
+      "explanation": "上游 approval-mode.md 的模式表：yolo 是 **default**，自动批准 read/write/exec，不提示任何东西。always-ask 才只自动批准 read。默认档位不是 always-ask——这是最该记住的一条。\n⚠️ **反直觉点**：默认档是**最宽松**的 `yolo`（read/write/exec 全放行、不提示），不是 `always-ask`。从宽到严：yolo → write → always-ask-cached → always-ask。见 docs/03 §3.2b。",
       "tags": [
         "approval-mode",
         "safety",
@@ -891,7 +988,7 @@
       "answer": [
         0
       ],
-      "explanation": "官方原文：`--tools` 给出启用列表，默认沿用 settings 中已启用的工具；**某个工具若它的 setting 是关的，白名单也救不回来**。想开工具得改 settings，而不是只加白名单。",
+      "explanation": "官方原文：`--tools` 给出启用列表，默认沿用 settings 中已启用的工具；**某个工具若它的 setting 是关的，白名单也救不回来**。想开工具得改 settings，而不是只加白名单。\n⚠️ **反直觉点**：`--tools` 只是「启用清单」，**放大不了**权限——settings 里关掉的工具白名单救不回来；想开工具得改 settings。见 docs/03 §3.3b。",
       "tags": [
         "tools",
         "settings",
@@ -938,7 +1035,7 @@
         1,
         2
       ],
-      "explanation": "官方原文：force yolo execution even when an explicit `--approval-mode` is also supplied；**tool/user denies and explicit tool prompt policies still apply**。而且 `tools.restrictedFolders` 里的目录无论什么模式（含 yolo 与 --auto-approve）每个动作都要显式批准。",
+      "explanation": "官方原文：force yolo execution even when an explicit `--approval-mode` is also supplied；**tool/user denies and explicit tool prompt policies still apply**。而且 `tools.restrictedFolders` 里的目录无论什么模式（含 yolo 与 --auto-approve）每个动作都要显式批准。\n⚠️ **不该选的是 D**：`--auto-approve`/`--yolo` 能强制放行，但**绕不过**显式 deny、显式提示策略，也**绕不过** `tools.restrictedFolders`。见 docs/03 §3.2c。",
       "tags": [
         "approval-mode",
         "yolo",
@@ -990,7 +1087,7 @@
         3,
         4
       ],
-      "explanation": "`--mode` 合法值：`text`（默认）、`json`、`rpc`、`acp`、`rpc-ui`。`rpc`/`acp` 是给外部客户端/协议用的，`rpc-ui` 配 `--no-ui` 可让扩展 headless。",
+      "explanation": "`--mode` 合法值：`text`（默认）、`json`、`rpc`、`acp`、`rpc-ui`。`rpc`/`acp` 是给外部客户端/协议用的，`rpc-ui` 配 `--no-ui` 可让扩展 headless。\n⚠️ **五个值一个都不能漏**：`text`（默认）、`json`、``rpc`、`acp`、`rpc-ui`。见 docs/03 §3.3b。",
       "tags": [
         "output-mode",
         "rpc",
@@ -1049,6 +1146,55 @@
       "source": "docs/cli-reference.md#launch-flags"
     },
     {
+      "id": "L4-012",
+      "level": "L4",
+      "type": "multi",
+      "stem": "关于「关掉自动加载 / 扩展发现」，正确的有哪些？",
+      "options": [
+        "`--no-extensions` 只关扩展的自动发现，显式 `-e` 路径仍生效",
+        "`--no-skills` 关闭 skills 的发现与加载",
+        "`--no-rules` 关闭 rules 的发现与加载",
+        "`--no-extensions` 会让显式 `--extension` 指定的扩展也一并失效"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "官方原文：explicit `-e` paths still work——`--no-extensions` 只针对**自动发现**；skills 与 rules 各有独立的关闭开关。第 4 项是典型误解。见 docs/03 §3.3b。",
+      "tags": [
+        "extensions",
+        "skills",
+        "rules",
+        "pitfall"
+      ],
+      "difficulty": 2,
+      "source": "docs/cli-reference.md#launch-flags"
+    },
+    {
+      "id": "L4-013",
+      "level": "L4",
+      "type": "single",
+      "stem": "`tools.restrictedFolders` 列出的目录，配合 `--auto-approve` / `--yolo` 会怎样？",
+      "options": [
+        "仍然每个动作都要显式批准",
+        "被 yolo 放行",
+        "被自动批准但仍记录日志",
+        "只影响文件读取"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "官方原文：该列表里的每个动作都需要显式批准，**无论**审批模式（yolo 与 --auto-approve 也一样），也无论之前记住了什么。它是「永远要问」区，不是黑名单。见 docs/03 §3.2c。",
+      "tags": [
+        "safety",
+        "restricted-folders",
+        "yolo"
+      ],
+      "difficulty": 3,
+      "source": "docs/approval-mode.md#restricted-folders"
+    },
+    {
       "id": "L5-001",
       "level": "L5",
       "type": "single",
@@ -1062,7 +1208,7 @@
       "answer": [
         0
       ],
-      "explanation": "用户级 base 是活动的 agent 目录（默认 `~/.omp/agent`），主设置文件是 `config.yml`（也接受 `config.yaml`）。旧的 `settings.json` 只在两个 YAML 都不存在时用于迁移。",
+      "explanation": "用户级 base 是活动的 agent 目录（默认 `~/.omp/agent`），主设置文件是 `config.yml`（也接受 `config.yaml`）。旧的 `settings.json` 只在两个 YAML 都不存在时用于迁移。\n⚠️ **记忆锚点**：用户级主设置 = `~/.omp/agent/config.yml`；项目级 = `<cwd>/.omp/config.yml`；命名 profile 下用户级 = `~/.omp/profiles/<name>/agent/...`。见 docs/03 §3.6b。",
       "tags": [
         "config",
         "paths"
@@ -1252,7 +1398,7 @@
         1,
         2
       ],
-      "explanation": "`--no-extensions` 只关**自动发现**，显式 `-e` 路径仍然生效（官方原文：explicit `-e` paths still work）。所以第 4 项错。",
+      "explanation": "`--no-extensions` 只关**自动发现**，显式 `-e` 路径仍然生效（官方原文：explicit `-e` paths still work）。所以第 4 项错。\n⚠️ **不该选的是 D**：`--no-extensions` 只关**自动发现**，显式 `-e` 路径仍然生效；要连显式扩展一起禁，得靠 `--trusted-extension` 白名单模式。见 docs/03 §3.3b。",
       "tags": [
         "context-files",
         "rules",
@@ -1285,6 +1431,29 @@
       ],
       "difficulty": 3,
       "source": "docs/config-usage.md"
+    },
+    {
+      "id": "L5-011",
+      "level": "L5",
+      "type": "single",
+      "stem": "以 `omp --profile work` 启动时，用户级主设置文件实际落在哪？",
+      "options": [
+        "~/.omp/profiles/work/agent/config.yml",
+        "~/.omp/agent/config.yml",
+        "~/.omp/work/config.yml",
+        "<cwd>/.omp/config.yml"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "命名 profile 会把 OMP 用户级目录整体重定位到 `~/.omp/profiles/<name>/agent/...`；而项目级 `<cwd>/.omp` **不随 profile 变化**。见 docs/03 §3.6b。",
+      "tags": [
+        "profile",
+        "config",
+        "paths"
+      ],
+      "difficulty": 3,
+      "source": "docs/config-usage.md#profiles"
     },
     {
       "id": "L6-001",
@@ -1469,7 +1638,7 @@
         2,
         3
       ],
-      "explanation": "官方子命令表：`view`/`stats`/`diagnose`/`queue`/`sync`/`clear`/`reset`/`enqueue`/`rebuild`/`mm …`。`deploy`、`compile` 不存在。",
+      "explanation": "官方子命令表：`view`/`stats`/`diagnose`/`queue`/`sync`/`clear`/`reset`/`enqueue`/`rebuild`/`mm …`。`deploy`、`compile` 不存在。\n⚠️ **不该选的是 E、F**：`deploy`、`compile` 是臆想词；真实子命令是 view/stats/diagnose/queue/sync/clear/reset/enqueue/rebuild/mm。见 docs/04 §4.5b。",
       "tags": [
         "memory",
         "slash-command"
@@ -1614,7 +1783,7 @@
         3,
         4
       ],
-      "explanation": "官方词表：`ultrathink`（加强推理）、`chillax`（降低推理档）、`orchestrate`（多 agent 编排契约）、`workflowz`（基于 eval kernel 的确定性多子代理工作流）、`jevify`（eval kernel 的批量判定契约）。`yolo-please` 不存在。",
+      "explanation": "官方词表：`ultrathink`（加强推理）、`chillax`（降低推理档）、`orchestrate`（多 agent 编排契约）、`workflowz`（基于 eval kernel 的确定性多子代理工作流）、`jevify`（eval kernel 的批量判定契约）。`yolo-please` 不存在。\n⚠️ **不该选的是 F**（`yolo-please` 不存在）；**该选但容易漏的是 B**（`chillax` 是**降低**推理档，不是加强）。见 docs/04 §4.9b。",
       "tags": [
         "magic-keywords",
         "thinking"
@@ -1765,6 +1934,28 @@
       ],
       "difficulty": 3,
       "source": "README.md"
+    },
+    {
+      "id": "L7-011",
+      "level": "L7",
+      "type": "single",
+      "stem": "magic keyword `chillax` 的效果是？",
+      "options": [
+        "把推理档位降到模型支持的最低档",
+        "把推理档位提到最高档",
+        "开启多 agent 编排",
+        "切换到 plan 模式"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`ultrathink` 加、`chillax` 减——`chillax` 会把 thinking 降到最低档，且**从不**提高档位、也不打开 thinking。见 docs/04 §4.9b。",
+      "tags": [
+        "magic-keywords",
+        "thinking"
+      ],
+      "difficulty": 2,
+      "source": "docs/magic-keywords.md"
     }
   ]
 }

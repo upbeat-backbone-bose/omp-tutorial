@@ -4,10 +4,21 @@
     "level": "L4",
     "type": "single",
     "stem": "omp 的 `tools.approvalMode` 默认值是哪个审批档？",
-    "options": ["yolo（read/write/exec 全部自动批准，不提示）", "always-ask", "always-ask-cached", "write"],
-    "answer": [0],
-    "explanation": "上游 approval-mode.md 的模式表：yolo 是 **default**，自动批准 read/write/exec，不提示任何东西。always-ask 才只自动批准 read。默认档位不是 always-ask——这是最该记住的一条。",
-    "tags": ["approval-mode", "safety", "defaults"],
+    "options": [
+      "yolo（read/write/exec 全部自动批准，不提示）",
+      "always-ask",
+      "always-ask-cached",
+      "write"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "上游 approval-mode.md 的模式表：yolo 是 **default**，自动批准 read/write/exec，不提示任何东西。always-ask 才只自动批准 read。默认档位不是 always-ask——这是最该记住的一条。\n⚠️ **反直觉点**：默认档是**最宽松**的 `yolo`（read/write/exec 全放行、不提示），不是 `always-ask`。从宽到严：yolo → write → always-ask-cached → always-ask。见 docs/03 §3.2b。",
+    "tags": [
+      "approval-mode",
+      "safety",
+      "defaults"
+    ],
     "difficulty": 2,
     "source": "docs/approval-mode.md#modes"
   },
@@ -16,10 +27,20 @@
     "level": "L4",
     "type": "single",
     "stem": "在 `always-ask` 档位下，omp 的行为是？",
-    "options": ["read 自动批准，write 与 exec 会弹确认", "read/write/exec 全部弹确认", "全部自动批准", "read 弹确认，write/exec 自动"],
-    "answer": [0],
+    "options": [
+      "read 自动批准，write 与 exec 会弹确认",
+      "read/write/exec 全部弹确认",
+      "全部自动批准",
+      "read 弹确认，write/exec 自动"
+    ],
+    "answer": [
+      0
+    ],
     "explanation": "模式表：always-ask → 自动批准 `read`，对 `write`、`exec` 提示。`always-ask-cached` 才会对**没被授权过的文件读取**也提示。",
-    "tags": ["approval-mode", "safety"],
+    "tags": [
+      "approval-mode",
+      "safety"
+    ],
     "difficulty": 2,
     "source": "docs/approval-mode.md#modes"
   },
@@ -34,9 +55,15 @@
       "它只对 write 提示",
       "它把 exec 也变成自动批准"
     ],
-    "answer": [0],
+    "answer": [
+      0
+    ],
     "explanation": "always-ask-cached：像 always-ask 一样提示，但**在读取未授权文件之前也会问**，并且它的提示可以「记住」这次调用碰到了哪些目标（granted files and folders），下次同类调用自动放行。",
-    "tags": ["approval-mode", "cache", "safety"],
+    "tags": [
+      "approval-mode",
+      "cache",
+      "safety"
+    ],
     "difficulty": 3,
     "source": "docs/approval-mode.md#ask-and-remember-always-ask-cached"
   },
@@ -45,10 +72,20 @@
     "level": "L4",
     "type": "single",
     "stem": "`write` 档位的审批边界是？",
-    "options": ["自动批准 read 与 write，只对 exec 提示", "只自动批准 read，其余全提示", "全部自动批准", "全部提示"],
-    "answer": [0],
+    "options": [
+      "自动批准 read 与 write，只对 exec 提示",
+      "只自动批准 read，其余全提示",
+      "全部自动批准",
+      "全部提示"
+    ],
+    "answer": [
+      0
+    ],
     "explanation": "模式表：`write` → 自动批准 `read`、`write`，对 `exec` 提示。想放行写操作但保留命令执行确认，就用这一档。",
-    "tags": ["approval-mode", "safety"],
+    "tags": [
+      "approval-mode",
+      "safety"
+    ],
     "difficulty": 2,
     "source": "docs/approval-mode.md#modes"
   },
@@ -63,9 +100,15 @@
       "两者冲突时直接报错",
       "白名单会覆盖整个 settings 文件"
     ],
-    "answer": [0],
-    "explanation": "官方原文：`--tools` 给出启用列表，默认沿用 settings 中已启用的工具；**某个工具若它的 setting 是关的，白名单也救不回来**。想开工具得改 settings，而不是只加白名单。",
-    "tags": ["tools", "settings", "pitfall"],
+    "answer": [
+      0
+    ],
+    "explanation": "官方原文：`--tools` 给出启用列表，默认沿用 settings 中已启用的工具；**某个工具若它的 setting 是关的，白名单也救不回来**。想开工具得改 settings，而不是只加白名单。\n⚠️ **反直觉点**：`--tools` 只是「启用清单」，**放大不了**权限——settings 里关掉的工具白名单救不回来；想开工具得改 settings。见 docs/03 §3.3b。",
+    "tags": [
+      "tools",
+      "settings",
+      "pitfall"
+    ],
     "difficulty": 3,
     "source": "docs/cli-reference.md#launch-flags"
   },
@@ -74,10 +117,20 @@
     "level": "L4",
     "type": "single",
     "stem": "`--no-tools` 的效果是？",
-    "options": ["禁用全部内置工具", "禁用所有 MCP 服务器", "禁用子代理", "禁用文件写入但保留读取"],
-    "answer": [0],
+    "options": [
+      "禁用全部内置工具",
+      "禁用所有 MCP 服务器",
+      "禁用子代理",
+      "禁用文件写入但保留读取"
+    ],
+    "answer": [
+      0
+    ],
     "explanation": "`--no-tools` 直接禁用全部内置工具。要精细控制就白名单 `--tools`，要的是「只读」就 `--tools read,grep` 配合审批档位。",
-    "tags": ["tools", "safety"],
+    "tags": [
+      "tools",
+      "safety"
+    ],
     "difficulty": 1,
     "source": "docs/cli-reference.md#launch-flags"
   },
@@ -92,9 +145,18 @@
       "显式的工具提示策略仍然生效",
       "它会绕过 restrictedFolders 的限制"
     ],
-    "answer": [0, 1, 2],
-    "explanation": "官方原文：force yolo execution even when an explicit `--approval-mode` is also supplied；**tool/user denies and explicit tool prompt policies still apply**。而且 `tools.restrictedFolders` 里的目录无论什么模式（含 yolo 与 --auto-approve）每个动作都要显式批准。",
-    "tags": ["approval-mode", "yolo", "safety", "restricted-folders"],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "官方原文：force yolo execution even when an explicit `--approval-mode` is also supplied；**tool/user denies and explicit tool prompt policies still apply**。而且 `tools.restrictedFolders` 里的目录无论什么模式（含 yolo 与 --auto-approve）每个动作都要显式批准。\n⚠️ **不该选的是 D**：`--auto-approve`/`--yolo` 能强制放行，但**绕不过**显式 deny、显式提示策略，也**绕不过** `tools.restrictedFolders`。见 docs/03 §3.2c。",
+    "tags": [
+      "approval-mode",
+      "yolo",
+      "safety",
+      "restricted-folders"
+    ],
     "difficulty": 3,
     "source": "docs/approval-mode.md#modes"
   },
@@ -109,9 +171,15 @@
       "列出的目录里自动批准",
       "只影响文件读取，不影响写入"
     ],
-    "answer": [0],
+    "answer": [
+      0
+    ],
     "explanation": "官方原文：restrictedFolders 里的每个动作都需要显式批准，无论审批模式（yolo 和 --auto-approve 也一样），也无论之前记住了什么。它不是黑名单而是「永远要问」区。",
-    "tags": ["safety", "restricted-folders", "settings"],
+    "tags": [
+      "safety",
+      "restricted-folders",
+      "settings"
+    ],
     "difficulty": 3,
     "source": "docs/approval-mode.md#restricted-folders"
   },
@@ -120,10 +188,27 @@
     "level": "L4",
     "type": "multi",
     "stem": "`--mode` 支持哪些输出/传输模式？",
-    "options": ["text", "json", "rpc", "acp", "rpc-ui"],
-    "answer": [0, 1, 2, 3, 4],
-    "explanation": "`--mode` 合法值：`text`（默认）、`json`、`rpc`、`acp`、`rpc-ui`。`rpc`/`acp` 是给外部客户端/协议用的，`rpc-ui` 配 `--no-ui` 可让扩展 headless。",
-    "tags": ["output-mode", "rpc", "acp", "json"],
+    "options": [
+      "text",
+      "json",
+      "rpc",
+      "acp",
+      "rpc-ui"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "`--mode` 合法值：`text`（默认）、`json`、`rpc`、`acp`、`rpc-ui`。`rpc`/`acp` 是给外部客户端/协议用的，`rpc-ui` 配 `--no-ui` 可让扩展 headless。\n⚠️ **五个值一个都不能漏**：`text`（默认）、`json`、``rpc`、`acp`、`rpc-ui`。见 docs/03 §3.3b。",
+    "tags": [
+      "output-mode",
+      "rpc",
+      "acp",
+      "json"
+    ],
     "difficulty": 1,
     "source": "docs/cli-reference.md#output-modes---mode"
   },
@@ -138,9 +223,18 @@
       "`--advisor` 启用 advisor 运行时（被动审查每一轮并注入备注）",
       "`--no-pty` 会禁用所有 bash 调用"
     ],
-    "answer": [0, 1, 2],
+    "answer": [
+      0,
+      1,
+      2
+    ],
     "explanation": "`--no-pty` 只禁**基于 PTY 的交互式** bash 执行，普通 bash 工具照常；`--advisor` 是被动审查型运行时，不是拦截器。",
-    "tags": ["lsp", "pty", "advisor", "tools"],
+    "tags": [
+      "lsp",
+      "pty",
+      "advisor",
+      "tools"
+    ],
     "difficulty": 3,
     "source": "docs/cli-reference.md#launch-flags"
   },
@@ -155,10 +249,64 @@
       "`--system-prompt` 只能传文件路径",
       "两者都会追加到默认提示词后面"
     ],
-    "answer": [0],
+    "answer": [
+      0
+    ],
     "explanation": "官方原文：`--system-prompt <text|file>` 是纯文本覆盖；`--system-prompt-template <path>` 严格把路径当 Handlebars 模板读，**与 `--system-prompt` 互斥**。想追加而不覆盖用 `--append-system-prompt`。",
-    "tags": ["system-prompt", "mutual-exclusion"],
+    "tags": [
+      "system-prompt",
+      "mutual-exclusion"
+    ],
     "difficulty": 2,
     "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L4-012",
+    "level": "L4",
+    "type": "multi",
+    "stem": "关于「关掉自动加载 / 扩展发现」，正确的有哪些？",
+    "options": [
+      "`--no-extensions` 只关扩展的自动发现，显式 `-e` 路径仍生效",
+      "`--no-skills` 关闭 skills 的发现与加载",
+      "`--no-rules` 关闭 rules 的发现与加载",
+      "`--no-extensions` 会让显式 `--extension` 指定的扩展也一并失效"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "官方原文：explicit `-e` paths still work——`--no-extensions` 只针对**自动发现**；skills 与 rules 各有独立的关闭开关。第 4 项是典型误解。见 docs/03 §3.3b。",
+    "tags": [
+      "extensions",
+      "skills",
+      "rules",
+      "pitfall"
+    ],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L4-013",
+    "level": "L4",
+    "type": "single",
+    "stem": "`tools.restrictedFolders` 列出的目录，配合 `--auto-approve` / `--yolo` 会怎样？",
+    "options": [
+      "仍然每个动作都要显式批准",
+      "被 yolo 放行",
+      "被自动批准但仍记录日志",
+      "只影响文件读取"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "官方原文：该列表里的每个动作都需要显式批准，**无论**审批模式（yolo 与 --auto-approve 也一样），也无论之前记住了什么。它是「永远要问」区，不是黑名单。见 docs/03 §3.2c。",
+    "tags": [
+      "safety",
+      "restricted-folders",
+      "yolo"
+    ],
+    "difficulty": 3,
+    "source": "docs/approval-mode.md#restricted-folders"
   }
 ]

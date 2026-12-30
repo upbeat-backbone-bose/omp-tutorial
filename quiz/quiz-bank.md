@@ -1,12 +1,12 @@
 # omp (oh-my-pi) 入门题库 · 可读版
 
-版本 1.0（更新于 2026-12-30）｜共 72 题 ｜ 权威副本：`quiz-bank.json`
+版本 1.0（更新于 2026-12-30）｜共 80 题 ｜ 权威副本：`quiz-bank.json`
 
 > 答案在下表里是**故意给出来的**——这份文件用于复习与讲评，不是考试卷。> 真考请用 `python3 tools/omp-quiz.py start --level L1` 或网页控制台。
 
 ## L1 认识与安装
 
-对应章节：`docs/01-安装与第一课.md`｜考点：定位/安装方式/Alpine-iSH 注意事项/旗标｜共 10 题
+对应章节：`docs/01-安装与第一课.md`｜考点：定位/安装方式/Alpine-iSH 注意事项/旗标｜共 11 题
 
 ### L1-001（单选｜难度 1｜标签 install, cli-basics）
 
@@ -135,12 +135,26 @@
 - D. apt-get install oh-my-pi
 
 > **答案：A, B, C** — 官方支持安装脚本、bun/npm（scoped 包）、Homebrew tap（can1357/tap/omp）、Nix（`nix profile add github:can1357/oh-my-pi/nix-release`）、mise 等。`apt-get install oh-my-pi` 不存在——Debian/Ubuntu 官方渠道没有这个包。
+⚠️ **本题只有 3 个正确项**：官方 README 给的是安装脚本 / bun·npm / Homebrew / Nix / mise 这一族；`apt-get` / `pip` / `cargo` 都不是官方渠道（详见 docs/01 §1.3b「不存在的安装渠道」）。
+>
+> 出处：`README.md`
+
+### L1-011（多选｜难度 2｜标签 install, npm, pitfall）
+
+**以下哪些安装渠道**官方并不提供**（敲了只会白折腾）？**
+
+- A. apt-get install oh-my-pi
+- B. npm install -g oh-my-pi
+- C. cargo install oh-my-pi
+- D. curl -fsSL https://omp.sh/install | sh
+
+> **答案：A, B, C** — Debian/Ubuntu 官方渠道没有这个包；npm 包名是 scoped 的 `@oh-my-pi/pi-coding-agent`；项目虽是 Rust 但没发到 crates.io。而官方安装脚本是真实存在的渠道。见 docs/01 §1.3b。
 >
 > 出处：`README.md`
 
 ## L2 首次会话与模型
 
-对应章节：`docs/02-会话与模型.md`｜考点：launch 路由/print 模式/模型与角色/思考档位｜共 11 题
+对应章节：`docs/02-会话与模型.md`｜考点：launch 路由/print 模式/模型与角色/思考档位｜共 13 题
 
 ### L2-001（单选｜难度 1｜标签 launch, routing, cli-basics）
 
@@ -152,6 +166,7 @@
 - D. 进入插件市场
 
 > **答案：A** — 当第一个位置参数**不是**注册的子命令时，omp 走默认的 `launch` 命令，把它当会话初始消息。所以 `omp "fix the build"` 是正常起会话，`omp models` 才是跑子命令。
+⚠️ **排除法**：只有 `omp models` 这种**注册子命令**才会分流；"fix the build" 不是子命令 → 当提示词走 launch（见 docs/02 §2.2b）。
 >
 > 出处：`docs/cli-reference.md#launch`
 
@@ -165,6 +180,7 @@
 - D. 让 update 进入交互模式
 
 > **答案：A** — 注册子命令可以跟在 launch flag 后面，但**只属于 launch 的 flag 在其它子命令前会被剥离而不是应用**。`--cwd` 就是 launch-only flag，所以它被丢掉。
+⚠️ **排除法**：`--cwd` 是 launch-only 旗标，出现在子命令前会被剥离；真正在子命令路由前就生效的是 `--profile`（见 docs/02 §2.2b）。
 >
 > 出处：`docs/cli-reference.md#launch`
 
@@ -178,6 +194,7 @@
 - D. 当作子命令名
 
 > **答案：A** — `--` 结束 flag 解析，其后内容一律是字面消息文本。写 `omp -p "--help"` 时想表达的正是「让模型看到 --help 这个字符串」。
+⚠️ **排除法**：`--` 之后没有旗标解析，只有字面文本；想让模型看到 `--help` 字样就得写 `omp -p "--help"`（见 docs/02 §2.2b）。
 >
 > 出处：`docs/cli-reference.md#launch`
 
@@ -191,6 +208,7 @@
 - D. 想用 stdin 传提示词必须加 `-` 前缀
 
 > **答案：A, B, C** — 官方原文：非 TTY stdin 自动读到 EOF 作为提示词文本，**不要**加 `-` 标记；`@path` 附加文件/图片；stdin 文本 + 附件 + 第一个位置消息合并为初始提示词，其余位置消息作为后续轮次发送。`必须加 -` 是常见误解。
+⚠️ **不该选的是 D**：官方明确「不要**加** `-` 标记」——非 TTY stdin 自动读到 EOF 当提示词。多选题先逐项排除，再数勾选个数（见 docs/02 §2.2b、§2.4）。
 >
 > 出处：`docs/cli-reference.md#launch`
 
@@ -287,9 +305,35 @@
 >
 > 出处：`docs/cli-reference.md#headless--print-mode`
 
+### L2-012（单选｜难度 3｜标签 routing, profile, cli-basics）
+
+**下面哪个旗标即使出现在子命令前面，**仍然会生效**？**
+
+- A. --profile
+- B. --cwd
+- C. --add-dir
+- D. --thinking
+
+> **答案：A** — 官方原文：其它 launch-only 旗标在子命令前会被剥离；而 `--profile` 在**子命令路由之前**就生效，所以 `omp --profile work config` 里的 config 读的是 work 这套配置。见 docs/02 §2.2b。
+>
+> 出处：`docs/cli-reference.md#launch`
+
+### L2-013（多选｜难度 2｜标签 stdin, attachments, launch, print-mode）
+
+**关于「提示词从哪来」，下列说法正确的有哪些？**
+
+- A. stdin 文本、文本附件与第一个位置消息会合并成初始提示词
+- B. 其余位置消息会作为后续轮次发送
+- C. 非 TTY 的 stdin 需要加 `-` 标记才是提示词
+- D. 管道输入且未指定 `--mode` 时会选择 print 模式
+
+> **答案：A, B, D** — 官方原文：非 TTY stdin 自动读到 EOF 作为提示词文本，**不要**加 `-` 标记；stdin + 附件 + 第一个位置消息合并为初始提示词，其余位置消息作为后续轮次；管道输入且未给 `--mode` 时按 print 模式处理。见 docs/02 §2.2b、§2.4。
+>
+> 出处：`docs/cli-reference.md#launch`
+
 ## L3 会话生命周期
 
-对应章节：`docs/02-会话与模型.md`｜考点：continue/resume/restore/fork/导入/profile｜共 10 题
+对应章节：`docs/02-会话与模型.md`｜考点：continue/resume/restore/fork/导入/profile｜共 11 题
 
 ### L3-001（单选｜难度 1｜标签 session, resume）
 
@@ -301,6 +345,7 @@
 - D. 新建一个空会话
 
 > **答案：A** — `--resume [id]` 的 id 可选：不给值时打开选择器，给值时按 ID 前缀或路径恢复。`--continue` 才是「恢复最近一次会话」那一个。
+⚠️ **记忆锚点**：`--resume` 不给值 = **弹选择器**；`--continue` 才是「续最近一次」；`--restore` 多干一件事（接着上次崩溃没做完的活）。见 docs/02 §2.6b 矩阵。
 >
 > 出处：`docs/session-operations-export-share-fork-resume.md`
 
@@ -328,6 +373,7 @@
 - E. --restore
 
 > **答案：A, B, C, D, E** — 官方原文：`--continue`、`--resume`、`--restore`、`--fork` 以及外部会话导入都**需要持久化**，不能配 `--no-session`；`--from-claude`/`--from-codex` 本身还要求持久化。
+⚠️ **记忆锚点**：凡是要「读回以前会话」的旗标（continue / resume / restore / fork / 导入）**都需要持久化**，所以与 `--no-session` 天生互斥——是 5 个全选，不是 2 个。见 docs/02 §2.6b。
 >
 > 出处：`docs/cli-reference.md#launch-flags`
 
@@ -423,9 +469,22 @@
 >
 > 出处：`docs/session-operations-export-share-fork-resume.md`
 
+### L3-011（单选｜难度 2｜标签 session, resume, restore）
+
+**`--resume`、`--continue`、`--restore` 三者中，**不带任何值就会弹出选择器**的是哪个？**
+
+- A. --resume
+- B. --continue
+- C. --restore
+- D. 三者都会弹
+
+> **答案：A** — `--resume [id]` 的 id 可选，不给值时打开选择器；`--continue` 直接续最近一次会话；`--restore` 则在恢复后接着上次崩溃时没干完的活（且只支持交互模式）。见 docs/02 §2.6b。
+>
+> 出处：`docs/session-operations-export-share-fork-resume.md`
+
 ## L4 工具与审批
 
-对应章节：`docs/03-工具审批与配置.md`｜考点：工具白名单/审批四档/plan 模式/输出模式｜共 11 题
+对应章节：`docs/03-工具审批与配置.md`｜考点：工具白名单/审批四档/plan 模式/输出模式｜共 13 题
 
 ### L4-001（单选｜难度 2｜标签 approval-mode, safety, defaults）
 
@@ -437,6 +496,7 @@
 - D. write
 
 > **答案：A** — 上游 approval-mode.md 的模式表：yolo 是 **default**，自动批准 read/write/exec，不提示任何东西。always-ask 才只自动批准 read。默认档位不是 always-ask——这是最该记住的一条。
+⚠️ **反直觉点**：默认档是**最宽松**的 `yolo`（read/write/exec 全放行、不提示），不是 `always-ask`。从宽到严：yolo → write → always-ask-cached → always-ask。见 docs/03 §3.2b。
 >
 > 出处：`docs/approval-mode.md#modes`
 
@@ -489,6 +549,7 @@
 - D. 白名单会覆盖整个 settings 文件
 
 > **答案：A** — 官方原文：`--tools` 给出启用列表，默认沿用 settings 中已启用的工具；**某个工具若它的 setting 是关的，白名单也救不回来**。想开工具得改 settings，而不是只加白名单。
+⚠️ **反直觉点**：`--tools` 只是「启用清单」，**放大不了**权限——settings 里关掉的工具白名单救不回来；想开工具得改 settings。见 docs/03 §3.3b。
 >
 > 出处：`docs/cli-reference.md#launch-flags`
 
@@ -515,6 +576,7 @@
 - D. 它会绕过 restrictedFolders 的限制
 
 > **答案：A, B, C** — 官方原文：force yolo execution even when an explicit `--approval-mode` is also supplied；**tool/user denies and explicit tool prompt policies still apply**。而且 `tools.restrictedFolders` 里的目录无论什么模式（含 yolo 与 --auto-approve）每个动作都要显式批准。
+⚠️ **不该选的是 D**：`--auto-approve`/`--yolo` 能强制放行，但**绕不过**显式 deny、显式提示策略，也**绕不过** `tools.restrictedFolders`。见 docs/03 §3.2c。
 >
 > 出处：`docs/approval-mode.md#modes`
 
@@ -542,6 +604,7 @@
 - E. rpc-ui
 
 > **答案：A, B, C, D, E** — `--mode` 合法值：`text`（默认）、`json`、`rpc`、`acp`、`rpc-ui`。`rpc`/`acp` 是给外部客户端/协议用的，`rpc-ui` 配 `--no-ui` 可让扩展 headless。
+⚠️ **五个值一个都不能漏**：`text`（默认）、`json`、``rpc`、`acp`、`rpc-ui`。见 docs/03 §3.3b。
 >
 > 出处：`docs/cli-reference.md#output-modes---mode`
 
@@ -571,9 +634,35 @@
 >
 > 出处：`docs/cli-reference.md#launch-flags`
 
+### L4-012（多选｜难度 2｜标签 extensions, skills, rules, pitfall）
+
+**关于「关掉自动加载 / 扩展发现」，正确的有哪些？**
+
+- A. `--no-extensions` 只关扩展的自动发现，显式 `-e` 路径仍生效
+- B. `--no-skills` 关闭 skills 的发现与加载
+- C. `--no-rules` 关闭 rules 的发现与加载
+- D. `--no-extensions` 会让显式 `--extension` 指定的扩展也一并失效
+
+> **答案：A, B, C** — 官方原文：explicit `-e` paths still work——`--no-extensions` 只针对**自动发现**；skills 与 rules 各有独立的关闭开关。第 4 项是典型误解。见 docs/03 §3.3b。
+>
+> 出处：`docs/cli-reference.md#launch-flags`
+
+### L4-013（单选｜难度 3｜标签 safety, restricted-folders, yolo）
+
+**`tools.restrictedFolders` 列出的目录，配合 `--auto-approve` / `--yolo` 会怎样？**
+
+- A. 仍然每个动作都要显式批准
+- B. 被 yolo 放行
+- C. 被自动批准但仍记录日志
+- D. 只影响文件读取
+
+> **答案：A** — 官方原文：该列表里的每个动作都需要显式批准，**无论**审批模式（yolo 与 --auto-approve 也一样），也无论之前记住了什么。它是「永远要问」区，不是黑名单。见 docs/03 §3.2c。
+>
+> 出处：`docs/approval-mode.md#restricted-folders`
+
 ## L5 配置与上下文
 
-对应章节：`docs/03-工具审批与配置.md`｜考点：config.yml/profile 隔离/PI_* 环境变量/上下文文件｜共 10 题
+对应章节：`docs/03-工具审批与配置.md`｜考点：config.yml/profile 隔离/PI_* 环境变量/上下文文件｜共 11 题
 
 ### L5-001（单选｜难度 1｜标签 config, paths）
 
@@ -585,6 +674,7 @@
 - D. ~/.config/omp/settings.yaml
 
 > **答案：A** — 用户级 base 是活动的 agent 目录（默认 `~/.omp/agent`），主设置文件是 `config.yml`（也接受 `config.yaml`）。旧的 `settings.json` 只在两个 YAML 都不存在时用于迁移。
+⚠️ **记忆锚点**：用户级主设置 = `~/.omp/agent/config.yml`；项目级 = `<cwd>/.omp/config.yml`；命名 profile 下用户级 = `~/.omp/profiles/<name>/agent/...`。见 docs/03 §3.6b。
 >
 > 出处：`docs/config-usage.md#1-config-roots-and-source-order`
 
@@ -690,6 +780,7 @@
 - D. `--no-extensions` 会让显式 `-e/--extension` 指定的扩展也失效
 
 > **答案：A, B, C** — `--no-extensions` 只关**自动发现**，显式 `-e` 路径仍然生效（官方原文：explicit `-e` paths still work）。所以第 4 项错。
+⚠️ **不该选的是 D**：`--no-extensions` 只关**自动发现**，显式 `-e` 路径仍然生效；要连显式扩展一起禁，得靠 `--trusted-extension` 白名单模式。见 docs/03 §3.3b。
 >
 > 出处：`docs/cli-reference.md#launch-flags`
 
@@ -705,6 +796,19 @@
 > **答案：A** — 官方原文：legacy `settings.json` 仅当两个 YAML 都不存在时用于迁移；迁移成功后会合并 `agent.db` 里的旧 DB 设置（**DB 值冲突时赢**），写出 `config.yml`，原文件改名成 `settings.json.bak` 留底。
 >
 > 出处：`docs/config-usage.md`
+
+### L5-011（单选｜难度 3｜标签 profile, config, paths）
+
+**以 `omp --profile work` 启动时，用户级主设置文件实际落在哪？**
+
+- A. ~/.omp/profiles/work/agent/config.yml
+- B. ~/.omp/agent/config.yml
+- C. ~/.omp/work/config.yml
+- D. <cwd>/.omp/config.yml
+
+> **答案：A** — 命名 profile 会把 OMP 用户级目录整体重定位到 `~/.omp/profiles/<name>/agent/...`；而项目级 `<cwd>/.omp` **不随 profile 变化**。见 docs/03 §3.6b。
+>
+> 出处：`docs/config-usage.md#profiles`
 
 ## L6 扩展生态
 
@@ -814,6 +918,7 @@
 - F. compile
 
 > **答案：A, B, C, D** — 官方子命令表：`view`/`stats`/`diagnose`/`queue`/`sync`/`clear`/`reset`/`enqueue`/`rebuild`/`mm …`。`deploy`、`compile` 不存在。
+⚠️ **不该选的是 E、F**：`deploy`、`compile` 是臆想词；真实子命令是 view/stats/diagnose/queue/sync/clear/reset/enqueue/rebuild/mm。见 docs/04 §4.5b。
 >
 > 出处：`docs/memory.md#memory-slash-command`
 
@@ -845,7 +950,7 @@
 
 ## L7 进阶工作流
 
-对应章节：`docs/04-扩展与进阶工作流.md`｜考点：prewalk/goal mode/magic keywords/headless 编排/rpc｜共 10 题
+对应章节：`docs/04-扩展与进阶工作流.md`｜考点：prewalk/goal mode/magic keywords/headless 编排/rpc｜共 11 题
 
 ### L7-001（单选｜难度 2｜标签 prewalk, handoff, workflow）
 
@@ -898,6 +1003,7 @@
 - F. yolo-please
 
 > **答案：A, B, C, D, E** — 官方词表：`ultrathink`（加强推理）、`chillax`（降低推理档）、`orchestrate`（多 agent 编排契约）、`workflowz`（基于 eval kernel 的确定性多子代理工作流）、`jevify`（eval kernel 的批量判定契约）。`yolo-please` 不存在。
+⚠️ **不该选的是 F**（`yolo-please` 不存在）；**该选但容易漏的是 B**（`chillax` 是**降低**推理档，不是加强）。见 docs/04 §4.9b。
 >
 > 出处：`docs/magic-keywords.md`
 
@@ -978,4 +1084,17 @@
 > **答案：A** — 上游 README：omp commit 读取工作树（git_overview / git_file_diff / git_hunk），把无关改动**按依赖顺序**拆成原子提交；存在环的拆分会被拒绝、不会写盘；锁文件整类排除。它不是 `git commit -a` 的皮。
 >
 > 出处：`README.md`
+
+### L7-011（单选｜难度 2｜标签 magic-keywords, thinking）
+
+**magic keyword `chillax` 的效果是？**
+
+- A. 把推理档位降到模型支持的最低档
+- B. 把推理档位提到最高档
+- C. 开启多 agent 编排
+- D. 切换到 plan 模式
+
+> **答案：A** — `ultrathink` 加、`chillax` 减——`chillax` 会把 thinking 降到最低档，且**从不**提高档位、也不打开 thinking。见 docs/04 §4.9b。
+>
+> 出处：`docs/magic-keywords.md`
 

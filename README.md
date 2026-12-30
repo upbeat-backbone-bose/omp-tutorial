@@ -45,12 +45,13 @@ omp-tutorial/
 │   ├── 04-扩展与进阶工作流.md        L6 + L7
 │   └── facts.md                  ← 事实卡片：命令/参数/配置项/环境变量一览（带出处）
 ├── quiz/
-│   ├── quiz-bank.json           ← 题库（机器可读，唯一权威副本，72 题）
+│   ├── quiz-bank.json           ← 题库（机器可读，唯一权威副本，80 题）
 │   ├── quiz-bank.md             ← 题库（人类可读版，由脚本从 JSON 生成）
 │   ├── build-bank.py            ← 装配器：_parts/L*.json → quiz-bank.json + .md
 │   └── _parts/L1.json … L7.json ← 题库分片（改题改这里，再跑 build-bank.py）
 ├── tools/
 │   ├── omp-quiz.py              ← 答题器：答题/判卷/掌握度/错题本/反馈/迭代建议
+│   ├── import-console-feedback.py ← 把网页控制台导出的反馈还原成 progress.jsonl
 │   ├── build-console.py         ← 把题库内嵌进单文件网页控制台
 │   ├── console.template.html    ← 网页控制台模板（原生 JS，无外链）
 │   ├── console.html             ← 构建产物（单文件，可直接预览）
@@ -75,8 +76,9 @@ omp-tutorial/
 | **L6** | 扩展生态 | 04 | 插件/市场、custom tools、MCP、记忆、子代理 |
 | **L7** | 进阶工作流 | 04 | prewalk、goal mode、magic keywords、headless 编排、rpc 移动端协同 |
 
-**当前体量**：4 篇正文共 1329 行 ｜ 事实卡片 337 行 ｜ 题库 72 题（单选 52 / 多选 20，难度 1:2:3 = 14:31:27）。
-**各级题量**：L1 10 ｜ L2 11 ｜ L3 10 ｜ L4 11 ｜ L5 10 ｜ L6 10 ｜ L7 10。题库改动走 `python3 quiz/build-bank.py`（自带校验）。
+**当前体量**：4 篇正文共 1456 行 ｜ 事实卡片 337 行 ｜ 题库 80 题（单选 57 / 多选 23，难度 1:2:3 = 14:36:30）。
+**迭代记录**：第 1 轮已落地 —— 按 15 道错题在正文补了 8 个速查小节、题库补了 8 道新题并重写 15 道错题的解析（见 `iteration-log.md`）。
+**各级题量**：L1 11 ｜ L2 13 ｜ L3 11 ｜ L4 13 ｜ L5 11 ｜ L6 10 ｜ L7 11。题库改动走 `python3 quiz/build-bank.py`（自带校验）。
 
 **每章结构统一**：`本章目标 → 关键概念 → 动手实操 → 常见坑 → 自测清单 → 延伸阅读`。
 「自测清单」就是该章出题的依据。
@@ -116,6 +118,7 @@ python3 tools/omp-quiz.py review                    # 只重做做错的题
 ③ report：按 tags 聚类错题 → 定位薄弱知识点
       ↓
 ④ export-feedback → 生成 feedback/round-N.md 反馈包   ← 填「哪里卡壳」
+   （网页控制台导出的话：先 `python3 tools/import-console-feedback.py --feedback feedback/round-N.md` 还原答题记录）
       ↓
 ⑤ iterate：读 progress + feedback → 生成补强建议，追加写进 iteration-log.md
       ↓
