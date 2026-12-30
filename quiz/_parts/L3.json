@@ -1,0 +1,142 @@
+[
+  {
+    "id": "L3-001",
+    "level": "L3",
+    "type": "single",
+    "stem": "`omp --resume` 不带任何值时会怎样？",
+    "options": ["打开会话选择器（picker）", "报缺少参数错误", "恢复最近一次会话", "新建一个空会话"],
+    "answer": [0],
+    "explanation": "`--resume [id]` 的 id 可选：不给值时打开选择器，给值时按 ID 前缀或路径恢复。`--continue` 才是「恢复最近一次会话」那一个。",
+    "tags": ["session", "resume"],
+    "difficulty": 1,
+    "source": "docs/session-operations-export-share-fork-resume.md"
+  },
+  {
+    "id": "L3-002",
+    "level": "L3",
+    "type": "single",
+    "stem": "`--restore` 与 `--resume` 的关键区别是？",
+    "options": [
+      "`--restore` 在恢复会话后还会接着上次崩溃/被杀时没干完的活（中断的那一轮和它的子代理）",
+      "`--restore` 只能恢复从未打开过的会话",
+      "`--restore` 会导出成 HTML",
+      "`--restore` 会自动新建分支会话"
+    ],
+    "answer": [0],
+    "explanation": "官方原文：`--restore [value]` 的选取与打开方式完全同 `--resume`，但 TUI 起来后会**继续上次进程留下的未完成工作**（task/restore.ts）。若上一轮是正常结束、失败、被用户中断或已记录正常退出，则**什么都不继续**。`--restore` 仅交互式、不接受 prompt。",
+    "tags": ["session", "restore", "crash-recovery"],
+    "difficulty": 2,
+    "source": "docs/session-operations-export-share-fork-resume.md#cli---restore"
+  },
+  {
+    "id": "L3-003",
+    "level": "L3",
+    "type": "multi",
+    "stem": "哪些选项与 `--no-session`（不保存会话）**互斥**？",
+    "options": ["--continue", "--resume", "--fork", "--from-claude", "--restore"],
+    "answer": [0, 1, 2, 3, 4],
+    "explanation": "官方原文：`--continue`、`--resume`、`--restore`、`--fork` 以及外部会话导入都**需要持久化**，不能配 `--no-session`；`--from-claude`/`--from-codex` 本身还要求持久化。",
+    "tags": ["session", "no-session", "mutual-exclusion"],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L3-004",
+    "level": "L3",
+    "type": "single",
+    "stem": "`--from-claude` 和 `--from-codex` 能同时使用吗？",
+    "options": [
+      "不能，两者互斥；且不能与 `--continue`/`--resume`/`--fork` 组合",
+      "能，会依次导入两个会话",
+      "能，但必须同时加 `--no-session`",
+      "不能，只能用 `--from-claude`"
+    ],
+    "answer": [0],
+    "explanation": "官方原文：`--from-claude` 与 `--from-codex` 互斥，且都不能与 `--continue`、`--resume`、`--fork` 组合。它们是「把别家会话搬进来」的一次性导入通道。",
+    "tags": ["session", "import", "mutual-exclusion"],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L3-005",
+    "level": "L3",
+    "type": "single",
+    "stem": "`omp --fork <session>` 的作用是？",
+    "options": ["把已有会话分叉成一个新会话", "删除会话", "把会话导出为 HTML", "把会话同步到远端"],
+    "answer": [0],
+    "explanation": "`--fork <session>` 按 ID 前缀或路径把已保存会话分叉为新会话。导出是 `--export <session>`（输出 HTML 后退出）。",
+    "tags": ["session", "fork", "export"],
+    "difficulty": 1,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L3-006",
+    "level": "L3",
+    "type": "single",
+    "stem": "`omp --export <session>` 执行完会？",
+    "options": ["把该会话文件导出成 HTML 并退出", "在终端里以纯文本打印会话", "生成 PDF 报告", "把会话上传到 marketplace"],
+    "answer": [0],
+    "explanation": "`--export <session>` 把会话文件导出为 HTML 并退出，是分享/归档通道，不是打印。",
+    "tags": ["session", "export", "html"],
+    "difficulty": 1,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L3-007",
+    "level": "L3",
+    "type": "multi",
+    "stem": "使用 `--profile <name>` 会把下面哪些东西隔离开？",
+    "options": ["凭据（auth）", "会话（sessions）", "设置（settings）", "缓存（caches）", "当前工作目录的源码文件"],
+    "answer": [0, 1, 2, 3],
+    "explanation": "官方原文：profile 为 auth、sessions、settings、caches 提供隔离。**工作目录里的源码不受影响**——profile 换的是 omp 的状态，不是你的仓库。另外 `--profile` 在子命令路由**之前**生效，所以 `omp --profile work config` 里的 config 也读的是该 profile。",
+    "tags": ["profile", "isolation", "config"],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L3-008",
+    "level": "L3",
+    "type": "single",
+    "stem": "单独执行 `omp --alias foo`（不带 `--profile`）会发生什么？",
+    "options": ["不会切 profile；它需要配合 `--profile` 或 `OMP_PROFILE` 才能生成该 profile 的快捷命令", "自动创建名为 foo 的新 profile", "把当前 profile 重命名为 foo", "报错：alias 与 profile 互斥"],
+    "answer": [0],
+    "explanation": "官方原文：`--alias` **不是**选 profile 的开关——「`--alias <command>` does not select a profile by itself」；它要配合 `--profile` 使用，为该 profile 创建 shell 快捷方式。",
+    "tags": ["profile", "alias", "pitfall"],
+    "difficulty": 3,
+    "source": "docs/config-usage.md"
+  },
+  {
+    "id": "L3-009",
+    "level": "L3",
+    "type": "multi",
+    "stem": "关于工作目录相关 flag，正确的有哪些？",
+    "options": [
+      "`--cwd <dir>` 指定启动目录，会覆盖默认的启动 cwd",
+      "`--add-dir <dir>` 可重复，把额外目录加入工作区",
+      "`--add-dir` 可以重复传多次",
+      "`--cwd` 可以重复传多次，最后一个生效"
+    ],
+    "answer": [0, 1, 2],
+    "explanation": "`--cwd <dir>` 覆盖启动目录；`--add-dir <dir>` 是 repeatable 的，用来把额外目录纳入工作区。`--cwd` 不是可重复选项。",
+    "tags": ["cwd", "workspace", "add-dir"],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L3-010",
+    "level": "L3",
+    "type": "single",
+    "stem": "会话被中断后执行 `/restart` 重启进程，下列说法正确的是？",
+    "options": [
+      "保留启动配置 flag，但会剥离 `--session`/`--resume`/`--restore`/`--continue`/`--fork` 和外部导入等一次性选择器",
+      "原样保留所有启动参数，包括原提示词与 @file",
+      "会新开一个会话，丢弃旧会话",
+      "会强制切换到 yolo 审批档"
+    ],
+    "answer": [0],
+    "explanation": "官方原文：restartArgv() 保留启动配置 flag，但**剥离**原提示词/`@file` 位置参数和一次性会话选择器（`--session`、`--resume`、`--restore`、`--continue`、`--fork` 及外部导入）。",
+    "tags": ["session", "restart", "pitfall"],
+    "difficulty": 3,
+    "source": "docs/session-operations-export-share-fork-resume.md"
+  }
+]

@@ -1,0 +1,137 @@
+[
+  {
+    "id": "L6-001",
+    "level": "L6",
+    "type": "single",
+    "stem": "要写「omp 自己拥有」的 MCP 服务器配置，项目级与用户级的主文件分别是？",
+    "options": [".omp/mcp.json 与 ~/.omp/agent/mcp.json", "mcp.json 与 ~/.mcp.json", ".claude/mcp.json 与 ~/Library/mcp.json", ".omp/settings.json 与 ~/.omp/settings.json"],
+    "answer": [0],
+    "explanation": "官方推荐：项目级 `.omp/mcp.json`、用户级 `~/.omp/agent/mcp.json`（命名 profile 下是 `~/.omp/profiles/<name>/agent/mcp.json`）。项目根的 `mcp.json` / `.mcp.json` 只是「别的 MCP 客户端也能读的便携兜底」，不是 omp 的主配置。",
+    "tags": ["mcp", "config", "paths"],
+    "difficulty": 2,
+    "source": "docs/mcp-config.md#preferred-config-locations"
+  },
+  {
+    "id": "L6-002",
+    "level": "L6",
+    "type": "multi",
+    "stem": "MCP 服务器支持的传输方式有哪些？",
+    "options": ["stdio", "http", "sse", "ftp", "carrier-pigeon"],
+    "answer": [0, 1, 2],
+    "explanation": "mcp-config.md 明确列出三种传输：`stdio`、`http`、`sse`。其余的是玩笑。",
+    "tags": ["mcp", "transport"],
+    "difficulty": 1,
+    "source": "docs/mcp-config.md"
+  },
+  {
+    "id": "L6-003",
+    "level": "L6",
+    "type": "single",
+    "stem": "从插件市场安装一个插件时，如何决定装到用户级还是项目级？",
+    "options": ["用 `--scope user|project` 指定", "靠当前目录自动判断", "先 `omp plugin enable` 再 install", "由 marketplace 目录决定"],
+    "answer": [0],
+    "explanation": "`/marketplace install [--force] [--scope user|project] name@marketplace`，卸载/升级/启用同样支持 `--scope`。作用域决定装进用户级还是项目级配置。",
+    "tags": ["marketplace", "plugin", "scope"],
+    "difficulty": 2,
+    "source": "docs/marketplace.md#plugin-operations"
+  },
+  {
+    "id": "L6-004",
+    "level": "L6",
+    "type": "single",
+    "stem": "`--trusted-extension <abs-path>` 的语义是？",
+    "options": [
+      "对**已存在的绝对路径模块文件**做精确白名单，同时关闭环境性扩展发现与包根子目录发现；且不能与 `--extension`/`-e`/`--hook` 组合",
+      "给任意目录里的扩展开信任",
+      "把扩展发布到市场",
+      "禁用所有扩展"
+    ],
+    "answer": [0],
+    "explanation": "官方原文：exact allowlist of existing absolute module files（repeatable）；disables ambient extension discovery and package-root sub-discovery；**cannot be combined with** `--extension`/`-e`/`--hook`。这是「严格模式」开关。",
+    "tags": ["extensions", "security", "mutual-exclusion"],
+    "difficulty": 3,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L6-005",
+    "level": "L6",
+    "type": "single",
+    "stem": "`--skills git-*,docker` 的作用是？",
+    "options": ["用逗号分隔的 glob 模式过滤要加载的 skills", "创建两个新 skill", "禁用所有 skill", "指定 skill 的安装目录"],
+    "answer": [0],
+    "explanation": "`--skills <globs>` 是逗号分隔的 glob 过滤（如 `git-*`、`docker`），用来缩小加载范围。彻底关掉用 `--no-skills`。",
+    "tags": ["skills", "filter"],
+    "difficulty": 1,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L6-006",
+    "level": "L6",
+    "type": "multi",
+    "stem": "关于插件/扩展的加载入口，哪些说法正确？",
+    "options": [
+      "`--extension <path>` / `-e <path>` 可重复，用于加载单个扩展",
+      "`--plugin-dir <dir>` 可重复，把本地插件目录加入发现范围",
+      "`--hook <path>` 可重复，加载 hook/扩展文件",
+      "`--plugin-dir` 只能传一次，传多次会报错"
+    ],
+    "answer": [0, 1, 2],
+    "explanation": "三个都是 repeatable；`--plugin-dir` 传多次不报错而是累加（官方标注 repeatable）。",
+    "tags": ["extensions", "plugins", "hooks", "flags"],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L6-007",
+    "level": "L6",
+    "type": "single",
+    "stem": "`/plugins list` 与 `/marketplace installed` 的区别是？",
+    "options": [
+      "`/plugins list` 列出 npm/link 与市场三类插件；`/marketplace installed` 只列已安装的市场插件",
+      "两者完全等价",
+      "`/plugins list` 只能列扩展，不能列插件",
+      "`/marketplace installed` 会自动下载全部市场插件"
+    ],
+    "answer": [0],
+    "explanation": "官方表格：`/plugins list` = List npm/link and marketplace plugins；`/marketplace installed` = List installed **marketplace** plugins。前者是全量视图，后者是市场子集。",
+    "tags": ["plugins", "marketplace"],
+    "difficulty": 2,
+    "source": "docs/marketplace.md#plugin-operations"
+  },
+  {
+    "id": "L6-008",
+    "level": "L6",
+    "type": "multi",
+    "stem": "`/memory` slash 命令支持哪些子命令？",
+    "options": ["view", "sync", "queue", "clear", "deploy", "compile"],
+    "answer": [0, 1, 2, 3],
+    "explanation": "官方子命令表：`view`/`stats`/`diagnose`/`queue`/`sync`/`clear`/`reset`/`enqueue`/`rebuild`/`mm …`。`deploy`、`compile` 不存在。",
+    "tags": ["memory", "slash-command"],
+    "difficulty": 2,
+    "source": "docs/memory.md#memory-slash-command"
+  },
+  {
+    "id": "L6-009",
+    "level": "L6",
+    "type": "single",
+    "stem": "想让 omp 自动从会话里「捕获教训（lessons）」，需要做什么？",
+    "options": ["在配置里开启 `autolearn.enabled`，使 `learn` 工具可用", "运行 `omp install learn`", "设置 `OMP_LEARN=1` 环境变量", "安装 mnemosyne 插件"],
+    "answer": [0],
+    "explanation": "官方文档：Enable `autolearn.enabled` to make the `learn` tool available。捕获 lessons 是配置项开关，不是插件也不是环境变量。",
+    "tags": ["memory", "autolearn", "config"],
+    "difficulty": 3,
+    "source": "docs/memory.md#capturing-lessons"
+  },
+  {
+    "id": "L6-010",
+    "level": "L6",
+    "type": "single",
+    "stem": "`omp agents` 这个子命令管的是什么？",
+    "options": ["管理内置的任务型 agent（bundled task agents）", "管理 MCP 服务器", "管理模型路由与额度", "管理 marketplace 订阅"],
+    "answer": [0],
+    "explanation": "子命令表原文：`agents` = Manage bundled task agents（详见 task-agent-discovery.md）。它管的是子代理/任务型 agent，不是 MCP 或模型。",
+    "tags": ["agents", "subagent", "cli-basics"],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#subcommands"
+  }
+]

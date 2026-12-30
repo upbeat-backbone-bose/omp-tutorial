@@ -1,0 +1,8 @@
+# 本地运行产物（个人答题数据，不应提交）
+data/*
+!data/.gitkeep
+feedback/*
+!feedback/.gitkeep
+__pycache__/
+*.pyc
+.DS_Store

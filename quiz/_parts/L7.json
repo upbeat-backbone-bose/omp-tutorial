@@ -1,0 +1,162 @@
+[
+  {
+    "id": "L7-001",
+    "level": "L7",
+    "type": "single",
+    "stem": "prewalk 机制的核心作用是？",
+    "options": [
+      "规划到达实施阶段时，做一次性交接：让规划模型先勘察仓库、建 todo、动手改一点，再把会话交给更便宜/更快的目标模型继续",
+      "在每次会话开始前预热模型缓存",
+      "自动重放上一次会话的上下文",
+      "并行跑多个模型投票"
+    ],
+    "answer": [0],
+    "explanation": "prewalk.md 原文：a one-shot handoff from the active model to a faster or cheaper model **after planning reaches implementation**——起始模型先勘察、建 todo、开始改动，目标模型接着干。它是**一次性**交接，不是每轮都切。",
+    "tags": ["prewalk", "handoff", "workflow"],
+    "difficulty": 2,
+    "source": "docs/prewalk.md"
+  },
+  {
+    "id": "L7-002",
+    "level": "L7",
+    "type": "multi",
+    "stem": "关于 prewalk 的开关与目标，正确的有哪些？",
+    "options": [
+      "默认关闭，需 `omp config set prewalk.enabled true` 打开",
+      "默认交接目标 `prewalk.into` 是 `@smol` 角色",
+      "`prewalk.from` 默认是 `@default`（规划模型）",
+      "配置文件里的 prewalk 设置对 resumed / imported 会话同样生效"
+    ],
+    "answer": [0, 1, 2],
+    "explanation": "官方原文：Prewalk is **off by default**；`prewalk.into` 默认 `@smol`；`prewalk.from` 默认 `@default`。第 4 项错——**配置的设置只装填新会话，不作用于 resumed/imported 会话**，这种场景要用显式会话 flag 来装填。",
+    "tags": ["prewalk", "config", "roles"],
+    "difficulty": 3,
+    "source": "docs/prewalk.md"
+  },
+  {
+    "id": "L7-003",
+    "level": "L7",
+    "type": "single",
+    "stem": "`--goal <objective>` 的使用限制，正确的是？",
+    "options": [
+      "只支持交互模式，且不能与位置提示词、`--resume`/`--continue`/`--fork`、导入、`--plan-yolo`、`--no-tools` 同时使用",
+      "可以和 `--resume` 一起用，先恢复会话再定目标",
+      "必须配合 `--plan-yolo`",
+      "只能在 print 模式下使用"
+    ],
+    "answer": [0],
+    "explanation": "官方原文：`--goal` 需要 `goal.enabled`，**仅交互**；会绕过 autoResume；并被「位置提示词、`@file`、stdin 输入、`--resume`/`--continue`/`--fork`/导入、`--plan-yolo`、`--no-tools`、启动时 plan 模式」这些组合拒绝。",
+    "tags": ["goal-mode", "mutual-exclusion", "workflow"],
+    "difficulty": 3,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L7-004",
+    "level": "L7",
+    "type": "multi",
+    "stem": "以下哪些是 omp 的 magic keywords（在提示词里作为独立词出现，会注入隐藏指令）？",
+    "options": ["ultrathink", "chillax", "orchestrate", "workflowz", "jevify", "yolo-please"],
+    "answer": [0, 1, 2, 3, 4],
+    "explanation": "官方词表：`ultrathink`（加强推理）、`chillax`（降低推理档）、`orchestrate`（多 agent 编排契约）、`workflowz`（基于 eval kernel 的确定性多子代理工作流）、`jevify`（eval kernel 的批量判定契约）。`yolo-please` 不存在。",
+    "tags": ["magic-keywords", "thinking"],
+    "difficulty": 2,
+    "source": "docs/magic-keywords.md"
+  },
+  {
+    "id": "L7-005",
+    "level": "L7",
+    "type": "multi",
+    "stem": "magic keyword 的注入前提，正确的有哪些？",
+    "options": [
+      "`orchestrate` 需要 `task` 工具启用",
+      "`workflowz` 需要 `eval` 与 `task` 同时启用才注入",
+      "`jevify` 需要 `eval` 启用才注入",
+      "所有 magic keyword 在任何配置下都会注入"
+    ],
+    "answer": [0, 1, 2],
+    "explanation": "官方原文：`orchestrate` 的 notice requires `task` to be enabled；`workflowz` only when **both** `eval` and `task` are active；`jevify` only when `eval` is active。第 4 项错。",
+    "tags": ["magic-keywords", "tools", "eval"],
+    "difficulty": 3,
+    "source": "docs/magic-keywords.md"
+  },
+  {
+    "id": "L7-006",
+    "level": "L7",
+    "type": "single",
+    "stem": "omp 一共内置了哪几个模型角色？",
+    "options": [
+      "default、smol、slow、plan、commit、vision、task、advisor、tiny 共 9 个",
+      "default、smol、slow、plan 共 4 个",
+      "只有 default 一个，其余靠 --model 临时指定",
+      "default、fast、smart、cheap 四个"
+    ],
+    "answer": [0],
+    "explanation": "上游 README：Nine roles route work by intent —— `default`（普通轮次）、`smol`（廉价子代理扇出）、`slow`（深度推理）、`plan`（plan 模式）、`commit`（changelog），另有 `vision`、`task`、`advisor`、`tiny` 各司其职。",
+    "tags": ["roles", "model"],
+    "difficulty": 2,
+    "source": "README.md"
+  },
+  {
+    "id": "L7-007",
+    "level": "L7",
+    "type": "multi",
+    "stem": "关于模型切换方式，正确的有哪些？",
+    "options": [
+      "启动时用 `--smol` / `--slow` / `--plan` 覆盖对应角色",
+      "`Ctrl+P` 在为当前角色配置的模型之间轮换",
+      "会话中用 `/model` slash 命令换模型",
+      "`Ctrl+P` 只能在会话启动前使用"
+    ],
+    "answer": [0, 1, 2],
+    "explanation": "官方原文：Override at launch with `--smol`, `--slow`, or `--plan`；cycle through the configured models for the active role with `Ctrl+P`；swap the active model mid-session with the `/model` slash command。第 4 项错——轮换发生在会话进行中。",
+    "tags": ["roles", "model", "keybindings"],
+    "difficulty": 2,
+    "source": "README.md"
+  },
+  {
+    "id": "L7-008",
+    "level": "L7",
+    "type": "multi",
+    "stem": "要把 omp 塞进 CI 流水线无人值守跑，下列组合合理的有哪些？",
+    "options": [
+      "`omp -p \"...\"` 非交互处理完即退出",
+      "`--mode json` 输出结构化事件便于下游解析",
+      "`--max-time 10m` 给运行设硬上限",
+      "`--wait-async` 让进程等所有后台任务结束后再退出"
+    ],
+    "answer": [0, 1, 2, 3],
+    "explanation": "CI 四件套都对：`-p` 单发、`--mode json` 机器可读、`--max-time` 兜底超时、`--wait-async` 让后台任务（bash/task）跑完再收工。注意 print 模式**默认会取消**后台任务，想等就得显式 `--wait-async`。",
+    "tags": ["ci", "headless", "print-mode"],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#headless--print-mode"
+  },
+  {
+    "id": "L7-009",
+    "level": "L7",
+    "type": "single",
+    "stem": "想在手机上驱动跑在服务器上的 omp，omp 这边应该用哪种模式？",
+    "options": ["`--mode rpc` 或 `--mode rpc-ui`（外部客户端通过 RPC 接管会话）", "`--mode acp`", "`--mode text`", "`omp export`"],
+    "answer": [0],
+    "explanation": "rpc / rpc-ui 是给外部客户端（桌面 GUI、ompanion、Paseo 这类移动端协同方案）接管会话用的；acp 是 ACP（Agent Client Protocol）服务端模式；text 只是纯文本输出。",
+    "tags": ["rpc", "mobile", "acp"],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md#output-modes---mode"
+  },
+  {
+    "id": "L7-010",
+    "level": "L7",
+    "type": "single",
+    "stem": "`omp commit` 这个命令的特点是？",
+    "options": [
+      "读工作树后把无关改动拆成有依赖顺序的原子提交，并在写入前校验；锁文件直接排除",
+      "一次性把全部改动压成一个提交",
+      "只提交 .gitignore 里列出的文件",
+      "先 push 再 commit"
+    ],
+    "answer": [0],
+    "explanation": "上游 README：omp commit 读取工作树（git_overview / git_file_diff / git_hunk），把无关改动**按依赖顺序**拆成原子提交；存在环的拆分会被拒绝、不会写盘；锁文件整类排除。它不是 `git commit -a` 的皮。",
+    "tags": ["git", "commit", "workflow"],
+    "difficulty": 3,
+    "source": "README.md"
+  }
+]

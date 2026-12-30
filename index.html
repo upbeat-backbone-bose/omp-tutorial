@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>omp (oh-my-pi) 入门教程 · 学习闭环</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f1216; color: #d7dde3;
+         font: 16px/1.7 -apple-system, "PingFang SC", "Helvetica Neue", helvetica, arial, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: .5px; }
+  .sub { color: #8b96a3; font-size: 15px; margin-bottom: 28px; }
+  .sub code { background: #1b222b; padding: 1px 6px; border-radius: 4px; color: #cfd8e3; }
+  .grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } }
+  a.card { display: block; text-decoration: none; color: inherit; background: #161b22;
+           border: 1px solid #26303a; border-radius: 10px; padding: 16px 18px;
+           transition: border-color .15s, transform .15s; }
+  a.card:hover { border-color: #3d7dd8; transform: translateY(-1px); }
+  .card h2 { font-size: 17px; margin: 0 0 6px; color: #e8f0f8; }
+  .card p { margin: 0; color: #8b96a3; font-size: 14px; }
+  .card .tag { display: inline-block; font-size: 12px; color: #6da7e8; margin-top: 8px; }
+  .primary { border-color: #2f6fc4; background: linear-gradient(180deg, #172436 0%, #161b22 100%); }
+  .primary h2 { color: #9fc6f5; }
+  footer { margin-top: 36px; color: #6b7684; font-size: 13px; border-top: 1px solid #222a33; padding-top: 16px; }
+  footer a { color: #7aa7dd; text-decoration: none; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>omp (oh-my-pi) 入门教程 · 学习闭环</h1>
+  <p class="sub">7 级由浅入深 ｜ 72 道选择题 ｜ 即时判卷 → 错题聚类 → 反馈 → 迭代 ｜ 事实逐条溯源上游 <code>can1357/oh-my-pi</code></p>
+
+  <div class="grid">
+    <a class="card primary" href="./tools/console.html">
+      <h2>▶ 开始刷题（网页控制台）</h2>
+      <p>单文件、深色、手机可用；即时解析 + 正确率环 + 错题本 + 一键导出反馈包。</p>
+      <span class="tag">72 题 · L1–L7 · 单选/多选</span>
+    </a>
+
+    <a class="card" href="https://github.com/upbeat-backbone-bose/omp-tutorial/blob/main/README.md">
+      <h2>📖 教程总入口</h2>
+      <p>目录结构、七级学习路径、怎么考、怎么反馈迭代、质量保证（验收器不吹牛）。</p>
+      <span class="tag">README.md</span>
+    </a>
+
+    <a class="card" href="https://github.com/upbeat-backbone-bose/omp-tutorial/tree/main/docs">
+      <h2>📚 四篇正文</h2>
+      <p>01 安装与第一课 ｜ 02 会话与模型 ｜ 03 工具审批与配置 ｜ 04 扩展与进阶工作流。</p>
+      <span class="tag">docs/*.md · 1329 行</span>
+    </a>
+
+    <a class="card" href="./quiz/quiz-bank.md">
+      <h2>🧠 题库（可读版）</h2>
+      <p>按 L1–L7 分组，含答案、解析、来源出处；官方权威副本是 quiz-bank.json。</p>
+      <span class="tag">72 题 · 带解析</span>
+    </a>
+
+    <a class="card" href="https://github.com/upbeat-backbone-bose/omp-tutorial/blob/main/docs/facts.md">
+      <h2>🔍 事实卡片</h2>
+      <p>186 条事实：命令 / 参数 / 环境变量 / 配置项，每条带出处，方便对照上游。</p>
+      <span class="tag">facts.md</span>
+    </a>
+
+    <a class="card" href="https://github.com/upbeat-backbone-bose/omp-tutorial">
+      <h2>⭐ 仓库源码</h2>
+      <p>含答题器 omp-quiz.py、验收器 verify.py、题库装配 build-bank.py，全部纯标准库。</p>
+      <span class="tag">GitHub · MIT / CC BY 4.0</span>
+    </a>
+  </div>
+
+  <footer>
+    教程内容为 CC BY 4.0，脚本代码为 MIT；引用上游
+    <a href="https://github.com/can1357/oh-my-pi">can1357/oh-my-pi</a>（MIT）官方文档，署名见 NOTICE.md。
+    <br>整理于 2026-12-30，非官方学习材料；标注「未验证」的结论不构成生产依据。
+  </footer>
+</div>
+</body>
+</html>

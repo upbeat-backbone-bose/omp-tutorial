@@ -1,0 +1,122 @@
+[
+  {
+    "id": "L1-001",
+    "level": "L1",
+    "type": "single",
+    "stem": "安装 omp 之后，在 shell 里敲的可执行命令名是什么？",
+    "options": ["omp", "oh-my-pi", "pi", "omp-agent"],
+    "answer": [0],
+    "explanation": "CLI 入口就叫 `omp`（`omp --help` / `omp --version`）。仓库名和 npm 包名带 oh-my-pi，但可执行文件只有 `omp`；`pi` 是它上游 Pi 的名字，不是 omp 的命令名。",
+    "tags": ["install", "cli-basics"],
+    "difficulty": 1,
+    "source": "docs/cli-reference.md"
+  },
+  {
+    "id": "L1-002",
+    "level": "L1",
+    "type": "single",
+    "stem": "在 Alpine（含 iSH 的 Alpine 沙箱）上安装 omp 之前，必须先补哪两个系统库？",
+    "options": ["libstdc++ 与 libgcc", "libssl 与 libcrypto", "musl-dev 与 make", "curl 与 git"],
+    "answer": [0],
+    "explanation": "上游 README 的 Alpine 提示原文：musl 预编译包动态链接 `libstdc++`/`libgcc`，stock Alpine 不带，必须先 `apk add libstdc++ libgcc`。顺序反了得到的是链接期缺 so 的报错，容易误判成网络问题。",
+    "tags": ["install", "alpine", "iSH"],
+    "difficulty": 1,
+    "source": "README.md"
+  },
+  {
+    "id": "L1-003",
+    "level": "L1",
+    "type": "single",
+    "stem": "omp 的 npm / bun 全局包名是哪个？",
+    "options": ["@oh-my-pi/pi-coding-agent", "oh-my-pi", "@oh-my-pi/omp", "omp-cli"],
+    "answer": [0],
+    "explanation": "scoped 包名是 `@oh-my-pi/pi-coding-agent`（`bun install -g @oh-my-pi/pi-coding-agent`）。装 `oh-my-pi` 装不到 CLI；`omp-cli` 也不是它。",
+    "tags": ["install", "npm"],
+    "difficulty": 2,
+    "source": "README.md"
+  },
+  {
+    "id": "L1-004",
+    "level": "L1",
+    "type": "single",
+    "stem": "`omp install` 这个子命令是做什么的？",
+    "options": ["安装扩展/插件包，不是安装 CLI 本身", "安装 omp 本体", "安装系统依赖", "查看安装日志"],
+    "answer": [0],
+    "explanation": "`omp install` 属于插件管理面，装的是扩展包。装 CLI 本体要用 `curl -fsSL https://omp.sh/install | sh`（或 bun/npm/homebrew/nix/mise）。这两个 install 极易混。",
+    "tags": ["install", "plugin", "cli-basics"],
+    "difficulty": 2,
+    "source": "docs/cli-reference.md"
+  },
+  {
+    "id": "L1-005",
+    "level": "L1",
+    "type": "single",
+    "stem": "Linux / macOS 上官方推荐的安装命令是？",
+    "options": ["curl -fsSL https://omp.sh/install | sh", "npm install -g omp", "apt install oh-my-pi", "cargo install oh-my-pi"],
+    "answer": [0],
+    "explanation": "安装脚本从 build.stencil.so 拉预编译二进制并校验 SHA-256。还可以 `--source` 用 bun 装，或 `--binary --ref v<version>` 钉版本。",
+    "tags": ["install"],
+    "difficulty": 1,
+    "source": "README.md"
+  },
+  {
+    "id": "L1-006",
+    "level": "L1",
+    "type": "single",
+    "stem": "omp 的会话、设置、凭据、缓存默认存放在哪个目录？",
+    "options": ["~/.omp（PI_CONFIG_DIR 可改）", "~/.config/omp", "~/.oh-my-pi", "~/Library/omp"],
+    "answer": [0],
+    "explanation": "状态根目录是 `~/.omp`（`$PI_CONFIG_DIR` 可改；另有 `$XDG_*_HOME/omp` 需 `omp config init-xdg`）。macOS 用 `~/Library` 那套是别的工具的规矩，omp 默认仍走 `~/.omp`。",
+    "tags": ["config", "install"],
+    "difficulty": 2,
+    "source": "README.md"
+  },
+  {
+    "id": "L1-007",
+    "level": "L1",
+    "type": "single",
+    "stem": "想把 omp 连同 ~/.omp 里的状态一起彻底删掉，应该？",
+    "options": ["curl -fsSL https://omp.sh/install | sh -s -- --uninstall --purge", "rm -rf ~/.omp", "omp cleanup --all", "pip uninstall oh-my-pi"],
+    "answer": [0],
+    "explanation": "`--uninstall` 只移除安装物；加 `--purge` 才连状态一起删。注意 `curl … | sh` 不交互、不提示，**不会**自动删状态，必须显式 `--purge`。",
+    "tags": ["install", "uninstall"],
+    "difficulty": 3,
+    "source": "README.md"
+  },
+  {
+    "id": "L1-008",
+    "level": "L1",
+    "type": "single",
+    "stem": "关于 omp 的血统与维护方，下列说法正确的是？",
+    "options": ["Stencil Labs 维护，是 Mario Zechner 的 Pi（badlogic/pi-mono）的 fork", "Anthropic 官方出品", "OpenAI 官方出品", "社区个人项目，无企业维护方"],
+    "answer": [0],
+    "explanation": "上游 README 原话：Built by Stencil Labs · Fork of Pi by @mariozechner。许可证 MIT。",
+    "tags": ["project-background"],
+    "difficulty": 1,
+    "source": "README.md"
+  },
+  {
+    "id": "L1-009",
+    "level": "L1",
+    "type": "single",
+    "stem": "在 iSH（Alpine aarch64 沙箱）里运行 omp 二进制的现状，正确描述是？",
+    "options": ["官方有 omp-linux-musl-arm64 包（约 236MB），但本机实测未跑通启动验证，属实验性质", "官方不支持 Alpine，装了必然崩溃", "已在 iSH 生产验证通过，可放心使用", "iSH 里只能用 npm 版本"],
+    "answer": [0],
+    "explanation": "上游有 musl-arm64 预编译包；作者实测记录：包体约 236MB，iSH 的 syscall 翻译对重型二进制不友好，下载 218MB 反复超时，**验证未完成**。所以是「能装但未验证」，不是「跑通」也不是「必然崩」。",
+    "tags": ["iSH", "alpine", "install"],
+    "difficulty": 3,
+    "source": "作者 2026-11 iSH 实测记录"
+  },
+  {
+    "id": "L1-010",
+    "level": "L1",
+    "type": "multi",
+    "stem": "以下哪些是 omp 官方 README 给出的**安装途径**？",
+    "options": ["curl -fsSL https://omp.sh/install | sh", "bun install -g @oh-my-pi/pi-coding-agent", "brew install can1357/tap/omp", "apt-get install oh-my-pi"],
+    "answer": [0, 1, 2],
+    "explanation": "官方支持安装脚本、bun/npm（scoped 包）、Homebrew tap（can1357/tap/omp）、Nix（`nix profile add github:can1357/oh-my-pi/nix-release`）、mise 等。`apt-get install oh-my-pi` 不存在——Debian/Ubuntu 官方渠道没有这个包。",
+    "tags": ["install", "npm", "nix"],
+    "difficulty": 2,
+    "source": "README.md"
+  }
+]

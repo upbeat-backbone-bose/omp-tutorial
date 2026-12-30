@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>omp 入门学习控制台</title>
+<style>
+  :root {
+    --bg: #0b0f16;
+    --bg-soft: #111725;
+    --surface: #161d2b;
+    --surface-2: #1d2636;
+    --border: #2a3446;
+    --border-soft: #222c3c;
+    --text: #e8eef8;
+    --text-dim: #9fb0c8;
+    --text-faint: #6d7f99;
+    --accent: #4da3ff;
+    --accent-dim: #1e5fa8;
+    --ok: #3fd07a;
+    --ok-dim: #1d5c39;
+    --bad: #ff6b6b;
+    --bad-dim: #6b2020;
+    --warn: #ffc857;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+                 "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background:
+      radial-gradient(1200px 500px at 50% -200px, #1b2740 0%, rgba(27,39,64,0) 70%),
+      var(--bg);
+    min-height: 100vh;
+    padding: 0 0 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 14px; }
+
+  /* ---------- 头部 ---------- */
+  header {
+    border-bottom: 1px solid var(--border-soft);
+    background: linear-gradient(180deg, rgba(22,29,43,.92), rgba(11,15,22,.72));
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .head-inner { max-width: 860px; margin: 0 auto; padding: 14px 14px 12px; }
+  h1 { font-size: 1.15rem; margin: 0 0 2px; letter-spacing: .3px; }
+  h1 .accent { color: var(--accent); }
+  .sub { color: var(--text-faint); font-size: .8rem; margin: 0; }
+  .sub code { font-family: var(--mono); font-size: .95em; color: var(--text-dim); }
+
+  /* ---------- 卡片 ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 14px 0;
+  }
+  .card h2 {
+    font-size: .95rem; margin: 0 0 10px; color: var(--text);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .card h2 .hint { font-weight: 400; font-size: .78rem; color: var(--text-faint); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- 级别 / 标签 chips ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    appearance: none; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text-dim);
+    border-radius: 999px; padding: 9px 14px; font-size: .85rem;
+    min-height: 40px; cursor: pointer; font-family: inherit;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .chip:active { transform: translateY(1px); }
+  .chip.on { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+  .chip.tag.on { background: #4c2f80; border-color: #8b5cf6; }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- 题目 ---------- */
+  .q-meta { color: var(--text-faint); font-size: .8rem; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: .75rem; color: var(--text-dim);
+  }
+  .badge.type-multi { color: var(--warn); border-color: #5c4a1c; }
+  .q-stem { font-size: 1.02rem; margin: 10px 0 14px; word-break: break-word; }
+  code, .cmd {
+    font-family: var(--mono);
+    background: #0e1420; border: 1px solid var(--border-soft);
+    border-radius: 6px; padding: 1px 5px; font-size: .88em;
+    color: #9fe0c0; word-break: break-all;
+  }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex; gap: 10px; align-items: flex-start;
+    width: 100%; text-align: left; cursor: pointer;
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 11px;
+    padding: 12px 13px; font-size: .95rem; font-family: inherit;
+    min-height: 48px; line-height: 1.5;
+    transition: border-color .15s, background .15s;
+  }
+  .opt:hover { border-color: var(--accent); }
+  .opt .k {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px;
+    background: #0e1420; border: 1px solid var(--border);
+    display: grid; place-items: center; font-family: var(--mono);
+    font-size: .82rem; color: var(--text-dim); margin-top: 1px;
+  }
+  .opt.sel { border-color: var(--accent); background: #14243c; }
+  .opt.sel .k { background: var(--accent); color: #06101f; border-color: var(--accent); font-weight: 700; }
+  .opt.right { border-color: var(--ok); background: #12291d; }
+  .opt.right .k { background: var(--ok); color: #04140b; border-color: var(--ok); font-weight: 700; }
+  .opt.wrong { border-color: var(--bad); background: #2a1416; }
+  .opt.wrong .k { background: var(--bad); color: #2a0508; border-color: var(--bad); font-weight: 700; }
+  .opt .txt { word-break: break-word; }
+
+  .btn {
+    appearance: none; cursor: pointer; font-family: inherit;
+    border-radius: 11px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+    padding: 12px 18px; font-size: .92rem; min-height: 48px;
+    transition: filter .15s, opacity .15s;
+  }
+  .btn:active { filter: brightness(1.15); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #05101f; font-weight: 700; }
+  .btn.ghost { background: transparent; }
+  .btn.danger { border-color: #5a2626; color: #ffb3b3; }
+  .btn:disabled { opacity: .42; cursor: not-allowed; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .verdict { margin-top: 12px; border-radius: 11px; padding: 12px 14px; border: 1px solid var(--border); background: var(--bg-soft); }
+  .verdict.ok { border-color: var(--ok-dim); background: #0f2118; }
+  .verdict.bad { border-color: var(--bad-dim); background: #231316; }
+  .verdict .headline { font-weight: 700; margin-bottom: 6px; }
+  .verdict.ok .headline { color: var(--ok); }
+  .verdict.bad .headline { color: var(--bad); }
+  .verdict .expl { color: var(--text-dim); font-size: .92rem; white-space: pre-wrap; word-break: break-word; }
+
+  .empty { color: var(--text-faint); font-size: .9rem; padding: 8px 0; }
+
+  /* ---------- 统计 ---------- */
+  .stats { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .ring { width: 132px; height: 132px; flex: 0 0 auto; }
+  .ring-bg { fill: none; stroke: #22304a; stroke-width: 11; }
+  .ring-fg { fill: none; stroke: var(--ok); stroke-width: 11; stroke-linecap: round;
+             transform: rotate(-90deg); transform-origin: 60px 60px; transition: stroke-dashoffset .45s ease; }
+  .ring-num { fill: var(--text); font-size: 24px; font-weight: 700; text-anchor: middle; font-family: var(--mono); }
+  .ring-sub { fill: var(--text-faint); font-size: 11px; text-anchor: middle; }
+  .stat-grid { flex: 1 1 220px; display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; }
+  .stat { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 11px; }
+  .stat .n { font-family: var(--mono); font-size: 1.22rem; font-weight: 700; }
+  .stat .l { color: var(--text-faint); font-size: .74rem; }
+  .lvl { margin-top: 9px; }
+  .lvl .lvl-row { display: flex; justify-content: space-between; font-size: .82rem; color: var(--text-dim); margin-bottom: 4px; gap: 8px; }
+  .lvl .lvl-row .id { font-family: var(--mono); color: var(--text); }
+  .bar { height: 9px; border-radius: 999px; background: #22304a; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); }
+
+  /* ---------- 错题本 ---------- */
+  .wrong-item { border: 1px solid var(--border-soft); border-radius: 11px; padding: 11px 12px; margin-bottom: 10px; background: var(--bg-soft); }
+  .wrong-item .w-title { font-size: .92rem; margin-bottom: 5px; word-break: break-word; }
+  .wrong-item .w-meta { color: var(--text-faint); font-size: .78rem; display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .tag-pill { background: #1d2b44; border: 1px solid #2c4166; color: #a9c6ee; border-radius: 999px; padding: 1px 8px; font-size: .72rem; }
+
+  /* ---------- 表单 ---------- */
+  label.fld { display: block; margin-bottom: 11px; font-size: .85rem; color: var(--text-dim); }
+  label.fld .k { color: var(--text); }
+  input[type=text], input[type=number], textarea, select {
+    width: 100%; margin-top: 5px; background: #0e1420; color: var(--text);
+    border: 1px solid var(--border); border-radius: 9px; padding: 11px 12px;
+    font-size: 16px; font-family: inherit; min-height: 46px;
+  }
+  textarea { min-height: 110px; resize: vertical; font-size: .92rem; line-height: 1.55; }
+  textarea.mono { font-family: var(--mono); font-size: .8rem; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent-dim); border-color: var(--accent); }
+  .note { color: var(--text-faint); font-size: .78rem; margin-top: 8px; }
+  footer { color: var(--text-faint); font-size: .76rem; text-align: center; padding: 18px 14px 8px; }
+  footer code { font-size: .95em; }
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(120%);
+    background: #0f1a2b; border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 16px; border-radius: 999px; font-size: .85rem; z-index: 50;
+    transition: transform .3s ease; max-width: 88vw; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 520px) {
+    .card { padding: 13px; border-radius: 12px; }
+    .head-inner { padding: 12px 13px 10px; }
+    .ring { width: 112px; height: 112px; }
+    .stats { gap: 12px; }
+    .chip { padding: 8px 12px; font-size: .82rem; }
+    .btn { width: 100%; }
+    .row .btn { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <h1>omp 入门 · <span class="accent">学习控制台</span></h1>
+    <p class="sub">答题 → 即时判卷 → 错题本 → 导出反馈 ｜ 数据存在本机 localStorage</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ 级别 + 标签筛选 ============ -->
+  <section class="card">
+    <h2>① 选级别 <span class="hint" id="bankMeta"></span></h2>
+    <div class="chips" id="levelChips"></div>
+    <h2 style="margin-top:16px">② 按标签筛选 <span class="hint">不选 = 全部</span></h2>
+    <div class="chips" id="tagChips"></div>
+  </section>
+
+  <!-- ============ 答题区 ============ -->
+  <section class="card" id="quizCard">
+    <h2>③ 答题 <span class="hint" id="poolHint"></span></h2>
+    <div id="quizArea"></div>
+  </section>
+
+  <!-- ============ 统计 ============ -->
+  <section class="card">
+    <h2>④ 掌握度 <span class="hint">本机累计</span></h2>
+    <div class="stats">
+      <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="正确率环形图">
+        <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+        <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"></circle>
+        <text class="ring-num" id="ringNum" x="60" y="58">—</text>
+        <text class="ring-sub" id="ringSub" x="60" y="78">正确率</text>
+      </svg>
+      <div class="stat-grid">
+        <div class="stat"><div class="n" id="stTotal">0</div><div class="l">累计答题</div></div>
+        <div class="stat"><div class="n" id="stRight">0</div><div class="l">答对</div></div>
+        <div class="stat"><div class="n" id="stWrong">0</div><div class="l">答错</div></div>
+        <div class="stat"><div class="n" id="stRound">0</div><div class="l">本轮答题</div></div>
+      </div>
+    </div>
+    <div id="levelBars"></div>
+  </section>
+
+  <!-- ============ 错题本 ============ -->
+  <section class="card">
+    <h2>⑤ 错题本 <span class="hint" id="wrongHint"></span></h2>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn ghost" id="btnRedoWrong">重做全部错题</button>
+      <button class="btn danger ghost" id="btnClearWrong">清空错题本</button>
+    </div>
+    <div id="wrongList"></div>
+  </section>
+
+  <!-- ============ 导出反馈 ============ -->
+  <section class="card">
+    <h2>⑥ 导出本轮反馈 <span class="hint">生成 Markdown 反馈包，交给 <code>omp-quiz.py iterate</code></span></h2>
+    <label class="fld"><span class="k">本次学习级别</span>
+      <input type="text" id="fLevel" placeholder="例如 L1,L2"></label>
+    <label class="fld"><span class="k">信心（1-5）</span>
+      <input type="number" id="fConfidence" min="1" max="5" placeholder="3"></label>
+    <label class="fld"><span class="k">最难知识点</span>
+      <input type="text" id="fHard" placeholder="例如 @file 附件语法"></label>
+    <label class="fld"><span class="k">是否需要更多例子</span>
+      <select id="fMore"><option value="">（未填）</option><option value="是">是</option><option value="否">否</option></select></label>
+    <label class="fld"><span class="k">最大的困惑点</span>
+      <input type="text" id="fConfusion" placeholder="一句话说清卡住的地方"></label>
+    <label class="fld"><span class="k">哪一节看不懂</span>
+      <input type="text" id="fSection" placeholder="例如 02-会话与模型.md 的附件小节"></label>
+    <label class="fld"><span class="k">命令跑不通</span>
+      <input type="text" id="fBroken" placeholder="原样贴命令与报错"></label>
+    <label class="fld"><span class="k">表述不清</span>
+      <input type="text" id="fWording" placeholder="哪句话读不懂"></label>
+    <label class="fld"><span class="k">给下一轮的改进建议（一行一条）</span>
+      <textarea id="fSuggestions" placeholder="- 01 章补一个 iSH 下的完整安装实操&#10;- install 标签再补 2 道多选题"></textarea></label>
+    <label class="fld"><span class="k">是否需要重测</span>
+      <select id="fRetest"><option value="">（未填）</option><option value="是">是</option><option value="否">否</option></select></label>
+    <label class="fld"><span class="k">需要重测的级别</span>
+      <input type="text" id="fRetestLevels" placeholder="例如 L1,L2"></label>
+    <label class="fld"><span class="k">自由反馈</span>
+      <textarea id="fFree" placeholder="想到什么写什么"></textarea></label>
+    <div class="row">
+      <button class="btn primary" id="btnExport">生成并下载反馈包</button>
+      <button class="btn" id="btnPreview">仅预览（不下载）</button>
+    </div>
+    <div class="note">下载后填好、保存为 <code>feedback/round-N.md</code>，再执行
+      <code>python3 tools/omp-quiz.py iterate --feedback feedback/round-N.md</code>。</div>
+    <textarea class="mono" id="exportPreview" style="margin-top:10px;display:none"></textarea>
+  </section>
+
+  <footer>
+    单文件控制台 ｜ 重新生成：<code>python3 tools/build-console.py</code> ｜ 终端版：<code>python3 tools/omp-quiz.py --help</code>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =============================================================
+   omp 入门学习控制台 —— 纯原生 JS，无外部依赖
+   题库由 build-console.py 构建时内嵌到下方 QUIZ_BANK 常量
+   ============================================================= */
+const QUIZ_BANK = {"meta": {"title": "omp (oh-my-pi) 入门题库", "version": "1.0", "updated": "2026-12-30", "levels": [{"id": "L1", "name": "认识与安装", "chapters": ["01-安装与第一课.md"], "blurb": "定位/安装方式/Alpine-iSH 注意事项/旗标"}, {"id": "L2", "name": "首次会话与模型", "chapters": ["02-会话与模型.md"], "blurb": "launch 路由/print 模式/模型与角色/思考档位"}, {"id": "L3", "name": "会话生命周期", "chapters": ["02-会话与模型.md"], "blurb": "continue/resume/restore/fork/导入/profile"}, {"id": "L4", "name": "工具与审批", "chapters": ["03-工具审批与配置.md"], "blurb": "工具白名单/审批四档/plan 模式/输出模式"}, {"id": "L5", "name": "配置与上下文", "chapters": ["03-工具审批与配置.md"], "blurb": "config.yml/profile 隔离/PI_* 环境变量/上下文文件"}, {"id": "L6", "name": "扩展生态", "chapters": ["04-扩展与进阶工作流.md"], "blurb": "插件与市场/MCP/custom tools/记忆/子代理"}, {"id": "L7", "name": "进阶工作流", "chapters": ["04-扩展与进阶工作流.md"], "blurb": "prewalk/goal mode/magic keywords/headless 编排/rpc"}]}, "questions": [{"id": "L1-001", "level": "L1", "type": "single", "stem": "安装 omp 之后，在 shell 里敲的可执行命令名是什么？", "options": ["omp", "oh-my-pi", "pi", "omp-agent"], "answer": [0], "explanation": "CLI 入口就叫 `omp`（`omp --help` / `omp --version`）。仓库名和 npm 包名带 oh-my-pi，但可执行文件只有 `omp`；`pi` 是它上游 Pi 的名字，不是 omp 的命令名。", "tags": ["install", "cli-basics"], "difficulty": 1, "source": "docs/cli-reference.md"}, {"id": "L1-002", "level": "L1", "type": "single", "stem": "在 Alpine（含 iSH 的 Alpine 沙箱）上安装 omp 之前，必须先补哪两个系统库？", "options": ["libstdc++ 与 libgcc", "libssl 与 libcrypto", "musl-dev 与 make", "curl 与 git"], "answer": [0], "explanation": "上游 README 的 Alpine 提示原文：musl 预编译包动态链接 `libstdc++`/`libgcc`，stock Alpine 不带，必须先 `apk add libstdc++ libgcc`。顺序反了得到的是链接期缺 so 的报错，容易误判成网络问题。", "tags": ["install", "alpine", "iSH"], "difficulty": 1, "source": "README.md"}, {"id": "L1-003", "level": "L1", "type": "single", "stem": "omp 的 npm / bun 全局包名是哪个？", "options": ["@oh-my-pi/pi-coding-agent", "oh-my-pi", "@oh-my-pi/omp", "omp-cli"], "answer": [0], "explanation": "scoped 包名是 `@oh-my-pi/pi-coding-agent`（`bun install -g @oh-my-pi/pi-coding-agent`）。装 `oh-my-pi` 装不到 CLI；`omp-cli` 也不是它。", "tags": ["install", "npm"], "difficulty": 2, "source": "README.md"}, {"id": "L1-004", "level": "L1", "type": "single", "stem": "`omp install` 这个子命令是做什么的？", "options": ["安装扩展/插件包，不是安装 CLI 本身", "安装 omp 本体", "安装系统依赖", "查看安装日志"], "answer": [0], "explanation": "`omp install` 属于插件管理面，装的是扩展包。装 CLI 本体要用 `curl -fsSL https://omp.sh/install | sh`（或 bun/npm/homebrew/nix/mise）。这两个 install 极易混。", "tags": ["install", "plugin", "cli-basics"], "difficulty": 2, "source": "docs/cli-reference.md"}, {"id": "L1-005", "level": "L1", "type": "single", "stem": "Linux / macOS 上官方推荐的安装命令是？", "options": ["curl -fsSL https://omp.sh/install | sh", "npm install -g omp", "apt install oh-my-pi", "cargo install oh-my-pi"], "answer": [0], "explanation": "安装脚本从 build.stencil.so 拉预编译二进制并校验 SHA-256。还可以 `--source` 用 bun 装，或 `--binary --ref v<version>` 钉版本。", "tags": ["install"], "difficulty": 1, "source": "README.md"}, {"id": "L1-006", "level": "L1", "type": "single", "stem": "omp 的会话、设置、凭据、缓存默认存放在哪个目录？", "options": ["~/.omp（PI_CONFIG_DIR 可改）", "~/.config/omp", "~/.oh-my-pi", "~/Library/omp"], "answer": [0], "explanation": "状态根目录是 `~/.omp`（`$PI_CONFIG_DIR` 可改；另有 `$XDG_*_HOME/omp` 需 `omp config init-xdg`）。macOS 用 `~/Library` 那套是别的工具的规矩，omp 默认仍走 `~/.omp`。", "tags": ["config", "install"], "difficulty": 2, "source": "README.md"}, {"id": "L1-007", "level": "L1", "type": "single", "stem": "想把 omp 连同 ~/.omp 里的状态一起彻底删掉，应该？", "options": ["curl -fsSL https://omp.sh/install | sh -s -- --uninstall --purge", "rm -rf ~/.omp", "omp cleanup --all", "pip uninstall oh-my-pi"], "answer": [0], "explanation": "`--uninstall` 只移除安装物；加 `--purge` 才连状态一起删。注意 `curl … | sh` 不交互、不提示，**不会**自动删状态，必须显式 `--purge`。", "tags": ["install", "uninstall"], "difficulty": 3, "source": "README.md"}, {"id": "L1-008", "level": "L1", "type": "single", "stem": "关于 omp 的血统与维护方，下列说法正确的是？", "options": ["Stencil Labs 维护，是 Mario Zechner 的 Pi（badlogic/pi-mono）的 fork", "Anthropic 官方出品", "OpenAI 官方出品", "社区个人项目，无企业维护方"], "answer": [0], "explanation": "上游 README 原话：Built by Stencil Labs · Fork of Pi by @mariozechner。许可证 MIT。", "tags": ["project-background"], "difficulty": 1, "source": "README.md"}, {"id": "L1-009", "level": "L1", "type": "single", "stem": "在 iSH（Alpine aarch64 沙箱）里运行 omp 二进制的现状，正确描述是？", "options": ["官方有 omp-linux-musl-arm64 包（约 236MB），但本机实测未跑通启动验证，属实验性质", "官方不支持 Alpine，装了必然崩溃", "已在 iSH 生产验证通过，可放心使用", "iSH 里只能用 npm 版本"], "answer": [0], "explanation": "上游有 musl-arm64 预编译包；作者实测记录：包体约 236MB，iSH 的 syscall 翻译对重型二进制不友好，下载 218MB 反复超时，**验证未完成**。所以是「能装但未验证」，不是「跑通」也不是「必然崩」。", "tags": ["iSH", "alpine", "install"], "difficulty": 3, "source": "作者 2026-11 iSH 实测记录"}, {"id": "L1-010", "level": "L1", "type": "multi", "stem": "以下哪些是 omp 官方 README 给出的**安装途径**？", "options": ["curl -fsSL https://omp.sh/install | sh", "bun install -g @oh-my-pi/pi-coding-agent", "brew install can1357/tap/omp", "apt-get install oh-my-pi"], "answer": [0, 1, 2], "explanation": "官方支持安装脚本、bun/npm（scoped 包）、Homebrew tap（can1357/tap/omp）、Nix（`nix profile add github:can1357/oh-my-pi/nix-release`）、mise 等。`apt-get install oh-my-pi` 不存在——Debian/Ubuntu 官方渠道没有这个包。", "tags": ["install", "npm", "nix"], "difficulty": 2, "source": "README.md"}, {"id": "L2-001", "level": "L2", "type": "single", "stem": "执行 `omp \"fix the build\"` 会发生什么？", "options": ["启动一个交互会话，把这句话作为首条消息发给模型", "把 \"fix\" 当成子命令，剩下报错", "打印帮助信息", "进入插件市场"], "answer": [0], "explanation": "当第一个位置参数**不是**注册的子命令时，omp 走默认的 `launch` 命令，把它当会话初始消息。所以 `omp \"fix the build\"` 是正常起会话，`omp models` 才是跑子命令。", "tags": ["launch", "routing", "cli-basics"], "difficulty": 1, "source": "docs/cli-reference.md#launch"}, {"id": "L2-002", "level": "L2", "type": "single", "stem": "执行 `omp --cwd /some/dir update` 时，`--cwd` 会怎样？", "options": ["被剥离，不生效——launch 专属 flag 出现在其它子命令前只会被丢弃", "生效，update 在 /some/dir 里跑", "报错说 flag 与子命令冲突", "让 update 进入交互模式"], "answer": [0], "explanation": "注册子命令可以跟在 launch flag 后面，但**只属于 launch 的 flag 在其它子命令前会被剥离而不是应用**。`--cwd` 就是 launch-only flag，所以它被丢掉。", "tags": ["routing", "cli-basics", "cwd"], "difficulty": 3, "source": "docs/cli-reference.md#launch"}, {"id": "L2-003", "level": "L2", "type": "single", "stem": "命令里写了 `--` 之后的内容会被怎么解释？", "options": ["全部当字面消息文本，即使看起来像 flag", "当作未知 flag 并报错", "被丢弃", "当作子命令名"], "answer": [0], "explanation": "`--` 结束 flag 解析，其后内容一律是字面消息文本。写 `omp -p \"--help\"` 时想表达的正是「让模型看到 --help 这个字符串」。", "tags": ["cli-basics", "quoting"], "difficulty": 2, "source": "docs/cli-reference.md#launch"}, {"id": "L2-004", "level": "L2", "type": "multi", "stem": "关于 stdin 与附件，下列说法正确的有哪些？", "options": ["非 TTY 的 stdin 会被自动读到 EOF 当作提示词文本，不需要加 `-` 标记", "`@<path>` 前缀可以把文件或图片附加到初始消息", "stdin 文本、文本附件和第一个位置消息会合并成初始提示词", "想用 stdin 传提示词必须加 `-` 前缀"], "answer": [0, 1, 2], "explanation": "官方原文：非 TTY stdin 自动读到 EOF 作为提示词文本，**不要**加 `-` 标记；`@path` 附加文件/图片；stdin 文本 + 附件 + 第一个位置消息合并为初始提示词，其余位置消息作为后续轮次发送。`必须加 -` 是常见误解。", "tags": ["stdin", "attachments", "launch"], "difficulty": 2, "source": "docs/cli-reference.md#launch"}, {"id": "L2-005", "level": "L2", "type": "single", "stem": "下列哪种模型指定方式**一定**匹配得上？", "options": ["`--model openai/gpt-5.2`（带 provider 时 id 必须完全精确）", "`--model gpt-5.2`（带 provider 前缀省略）", "`--model provider/gpt`", "`--model gpt5.2`（去掉横线）"], "answer": [0], "explanation": "不带 provider 时是模糊匹配（`opus`、`gpt-5.2` 都能命中）；**一旦带上 provider，id 必须完全精确**，`openai/gpt-5.2` 才对，写成 `gpt-5.2` 反而匹配不上。", "tags": ["model", "providers"], "difficulty": 2, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L2-006", "level": "L2", "type": "single", "stem": "`--provider` 这个 flag 现在的定位是？", "options": ["已属 legacy，新写法一律用 `--model`", "唯一的模型选择方式", "仅用于设置 API key", "只在 print 模式下可用"], "answer": [0], "explanation": "CLI 参考明确标注 `--provider`（legacy；prefer `--model`）。新脚本请用 `--model`，避免 provider 前缀带来的精确匹配坑。", "tags": ["model", "providers", "legacy"], "difficulty": 2, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L2-007", "level": "L2", "type": "multi", "stem": "以下哪些是 `--thinking` 的合法取值？", "options": ["off", "minimal", "high", "max", "verbose", "turbo"], "answer": [0, 1, 2, 3], "explanation": "合法档位：`off`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`、`auto`。`verbose` / `turbo` 不是它的取值（`auto` 才是自动档）。", "tags": ["thinking", "model"], "difficulty": 1, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L2-008", "level": "L2", "type": "multi", "stem": "关于思考块（thinking）的显示控制，正确的有哪些？", "options": ["`--hide-thinking` 只隐藏 TUI 里的思考块显示，不关闭模型思考", "`--print-thoughts` 让 print 模式的文本输出包含思考块", "`--hide-thinking` 会让模型停止推理", "`--external-thinking` 用私有草稿本并可能触发供应商的安全判定"], "answer": [0, 1, 3], "explanation": "`--hide-thinking` 纯显示层；`--print-thoughts` 影响 print 模式文本；`--external-thinking` 官方标注「use at your own risk: providers have flagged this request shape as abuse」。**隐藏显示 ≠ 关闭思考**，这是高频误解。", "tags": ["thinking", "print-mode", "risk"], "difficulty": 3, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L2-009", "level": "L2", "type": "single", "stem": "print 模式下运行触发了 `--max-cost` 预算闸门，进程退出码是什么？", "options": ["3（提示走 stderr，JSON 模式下是 cost-gate notice，且不打印答案）", "0（当作正常完成）", "1", "2"], "answer": [0], "explanation": "官方原文：被 `--max-cost` 停下的运行退出码是 **3**；提示信息走 stderr（JSON 模式下为 `cost-gate` notice），不会打印答案。CI 里可以用退出码区分「预算耗尽」和「正常完成」。", "tags": ["print-mode", "cost", "exit-code", "ci"], "difficulty": 3, "source": "docs/cli-reference.md#headless--print-mode"}, {"id": "L2-010", "level": "L2", "type": "single", "stem": "print 模式（`omp -p`）默认对会话做什么？", "options": ["一次性执行完即处置会话，模型异步起的后台任务会被取消", "一直挂着等所有后台任务结束", "自动转成持久会话可继续 --continue", "把结果写进 ~/.omp 并提示你 resume"], "answer": [0], "explanation": "print 模式默认单发：提示词处理完就处置会话，**连带取消**它起的后台任务（bash / task）。想等后台任务要用 `--wait-async`（或 `async.printWake: true`）。", "tags": ["print-mode", "async", "background-jobs"], "difficulty": 3, "source": "docs/cli-reference.md#headless--print-mode"}, {"id": "L2-011", "level": "L2", "type": "single", "stem": "想 unattended（无人值守）地做「先规划再实施」，正确做法是？", "options": ["用 `--plan-yolo`", "打开 `plan.defaultOnStartup` 配置项", "加 `--thinking max`", "用 `--mode json`"], "answer": [0], "explanation": "`plan.defaultOnStartup` 在 print 模式**被忽略**（没有 plan 审阅界面）。官方指引：无人值守的规划+实现请用 `--plan-yolo`——先只读规划、自动批准模型提案，再切到执行目标实施。", "tags": ["print-mode", "plan-mode", "ci"], "difficulty": 3, "source": "docs/cli-reference.md#headless--print-mode"}, {"id": "L3-001", "level": "L3", "type": "single", "stem": "`omp --resume` 不带任何值时会怎样？", "options": ["打开会话选择器（picker）", "报缺少参数错误", "恢复最近一次会话", "新建一个空会话"], "answer": [0], "explanation": "`--resume [id]` 的 id 可选：不给值时打开选择器，给值时按 ID 前缀或路径恢复。`--continue` 才是「恢复最近一次会话」那一个。", "tags": ["session", "resume"], "difficulty": 1, "source": "docs/session-operations-export-share-fork-resume.md"}, {"id": "L3-002", "level": "L3", "type": "single", "stem": "`--restore` 与 `--resume` 的关键区别是？", "options": ["`--restore` 在恢复会话后还会接着上次崩溃/被杀时没干完的活（中断的那一轮和它的子代理）", "`--restore` 只能恢复从未打开过的会话", "`--restore` 会导出成 HTML", "`--restore` 会自动新建分支会话"], "answer": [0], "explanation": "官方原文：`--restore [value]` 的选取与打开方式完全同 `--resume`，但 TUI 起来后会**继续上次进程留下的未完成工作**（task/restore.ts）。若上一轮是正常结束、失败、被用户中断或已记录正常退出，则**什么都不继续**。`--restore` 仅交互式、不接受 prompt。", "tags": ["session", "restore", "crash-recovery"], "difficulty": 2, "source": "docs/session-operations-export-share-fork-resume.md#cli---restore"}, {"id": "L3-003", "level": "L3", "type": "multi", "stem": "哪些选项与 `--no-session`（不保存会话）**互斥**？", "options": ["--continue", "--resume", "--fork", "--from-claude", "--restore"], "answer": [0, 1, 2, 3, 4], "explanation": "官方原文：`--continue`、`--resume`、`--restore`、`--fork` 以及外部会话导入都**需要持久化**，不能配 `--no-session`；`--from-claude`/`--from-codex` 本身还要求持久化。", "tags": ["session", "no-session", "mutual-exclusion"], "difficulty": 2, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L3-004", "level": "L3", "type": "single", "stem": "`--from-claude` 和 `--from-codex` 能同时使用吗？", "options": ["不能，两者互斥；且不能与 `--continue`/`--resume`/`--fork` 组合", "能，会依次导入两个会话", "能，但必须同时加 `--no-session`", "不能，只能用 `--from-claude`"], "answer": [0], "explanation": "官方原文：`--from-claude` 与 `--from-codex` 互斥，且都不能与 `--continue`、`--resume`、`--fork` 组合。它们是「把别家会话搬进来」的一次性导入通道。", "tags": ["session", "import", "mutual-exclusion"], "difficulty": 2, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L3-005", "level": "L3", "type": "single", "stem": "`omp --fork <session>` 的作用是？", "options": ["把已有会话分叉成一个新会话", "删除会话", "把会话导出为 HTML", "把会话同步到远端"], "answer": [0], "explanation": "`--fork <session>` 按 ID 前缀或路径把已保存会话分叉为新会话。导出是 `--export <session>`（输出 HTML 后退出）。", "tags": ["session", "fork", "export"], "difficulty": 1, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L3-006", "level": "L3", "type": "single", "stem": "`omp --export <session>` 执行完会？", "options": ["把该会话文件导出成 HTML 并退出", "在终端里以纯文本打印会话", "生成 PDF 报告", "把会话上传到 marketplace"], "answer": [0], "explanation": "`--export <session>` 把会话文件导出为 HTML 并退出，是分享/归档通道，不是打印。", "tags": ["session", "export", "html"], "difficulty": 1, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L3-007", "level": "L3", "type": "multi", "stem": "使用 `--profile <name>` 会把下面哪些东西隔离开？", "options": ["凭据（auth）", "会话（sessions）", "设置（settings）", "缓存（caches）", "当前工作目录的源码文件"], "answer": [0, 1, 2, 3], "explanation": "官方原文：profile 为 auth、sessions、settings、caches 提供隔离。**工作目录里的源码不受影响**——profile 换的是 omp 的状态，不是你的仓库。另外 `--profile` 在子命令路由**之前**生效，所以 `omp --profile work config` 里的 config 也读的是该 profile。", "tags": ["profile", "isolation", "config"], "difficulty": 2, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L3-008", "level": "L3", "type": "single", "stem": "单独执行 `omp --alias foo`（不带 `--profile`）会发生什么？", "options": ["不会切 profile；它需要配合 `--profile` 或 `OMP_PROFILE` 才能生成该 profile 的快捷命令", "自动创建名为 foo 的新 profile", "把当前 profile 重命名为 foo", "报错：alias 与 profile 互斥"], "answer": [0], "explanation": "官方原文：`--alias` **不是**选 profile 的开关——「`--alias <command>` does not select a profile by itself」；它要配合 `--profile` 使用，为该 profile 创建 shell 快捷方式。", "tags": ["profile", "alias", "pitfall"], "difficulty": 3, "source": "docs/config-usage.md"}, {"id": "L3-009", "level": "L3", "type": "multi", "stem": "关于工作目录相关 flag，正确的有哪些？", "options": ["`--cwd <dir>` 指定启动目录，会覆盖默认的启动 cwd", "`--add-dir <dir>` 可重复，把额外目录加入工作区", "`--add-dir` 可以重复传多次", "`--cwd` 可以重复传多次，最后一个生效"], "answer": [0, 1, 2], "explanation": "`--cwd <dir>` 覆盖启动目录；`--add-dir <dir>` 是 repeatable 的，用来把额外目录纳入工作区。`--cwd` 不是可重复选项。", "tags": ["cwd", "workspace", "add-dir"], "difficulty": 2, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L3-010", "level": "L3", "type": "single", "stem": "会话被中断后执行 `/restart` 重启进程，下列说法正确的是？", "options": ["保留启动配置 flag，但会剥离 `--session`/`--resume`/`--restore`/`--continue`/`--fork` 和外部导入等一次性选择器", "原样保留所有启动参数，包括原提示词与 @file", "会新开一个会话，丢弃旧会话", "会强制切换到 yolo 审批档"], "answer": [0], "explanation": "官方原文：restartArgv() 保留启动配置 flag，但**剥离**原提示词/`@file` 位置参数和一次性会话选择器（`--session`、`--resume`、`--restore`、`--continue`、`--fork` 及外部导入）。", "tags": ["session", "restart", "pitfall"], "difficulty": 3, "source": "docs/session-operations-export-share-fork-resume.md"}, {"id": "L4-001", "level": "L4", "type": "single", "stem": "omp 的 `tools.approvalMode` 默认值是哪个审批档？", "options": ["yolo（read/write/exec 全部自动批准，不提示）", "always-ask", "always-ask-cached", "write"], "answer": [0], "explanation": "上游 approval-mode.md 的模式表：yolo 是 **default**，自动批准 read/write/exec，不提示任何东西。always-ask 才只自动批准 read。默认档位不是 always-ask——这是最该记住的一条。", "tags": ["approval-mode", "safety", "defaults"], "difficulty": 2, "source": "docs/approval-mode.md#modes"}, {"id": "L4-002", "level": "L4", "type": "single", "stem": "在 `always-ask` 档位下，omp 的行为是？", "options": ["read 自动批准，write 与 exec 会弹确认", "read/write/exec 全部弹确认", "全部自动批准", "read 弹确认，write/exec 自动"], "answer": [0], "explanation": "模式表：always-ask → 自动批准 `read`，对 `write`、`exec` 提示。`always-ask-cached` 才会对**没被授权过的文件读取**也提示。", "tags": ["approval-mode", "safety"], "difficulty": 2, "source": "docs/approval-mode.md#modes"}, {"id": "L4-003", "level": "L4", "type": "single", "stem": "`always-ask-cached` 与 `always-ask` 的关键差别是？", "options": ["它连「读取未被授权过的文件」都会先问，并可记住该次调用碰过哪些文件/目录", "它完全不提示", "它只对 write 提示", "它把 exec 也变成自动批准"], "answer": [0], "explanation": "always-ask-cached：像 always-ask 一样提示，但**在读取未授权文件之前也会问**，并且它的提示可以「记住」这次调用碰到了哪些目标（granted files and folders），下次同类调用自动放行。", "tags": ["approval-mode", "cache", "safety"], "difficulty": 3, "source": "docs/approval-mode.md#ask-and-remember-always-ask-cached"}, {"id": "L4-004", "level": "L4", "type": "single", "stem": "`write` 档位的审批边界是？", "options": ["自动批准 read 与 write，只对 exec 提示", "只自动批准 read，其余全提示", "全部自动批准", "全部提示"], "answer": [0], "explanation": "模式表：`write` → 自动批准 `read`、`write`，对 `exec` 提示。想放行写操作但保留命令执行确认，就用这一档。", "tags": ["approval-mode", "safety"], "difficulty": 2, "source": "docs/approval-mode.md#modes"}, {"id": "L4-005", "level": "L4", "type": "single", "stem": "`--tools read,grep` 与 settings 里被关掉的某个工具，关系是？", "options": ["settings 里是关的工具保持关闭，白名单救不回来", "白名单优先级更高，会强行启用", "两者冲突时直接报错", "白名单会覆盖整个 settings 文件"], "answer": [0], "explanation": "官方原文：`--tools` 给出启用列表，默认沿用 settings 中已启用的工具；**某个工具若它的 setting 是关的，白名单也救不回来**。想开工具得改 settings，而不是只加白名单。", "tags": ["tools", "settings", "pitfall"], "difficulty": 3, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L4-006", "level": "L4", "type": "single", "stem": "`--no-tools` 的效果是？", "options": ["禁用全部内置工具", "禁用所有 MCP 服务器", "禁用子代理", "禁用文件写入但保留读取"], "answer": [0], "explanation": "`--no-tools` 直接禁用全部内置工具。要精细控制就白名单 `--tools`，要的是「只读」就 `--tools read,grep` 配合审批档位。", "tags": ["tools", "safety"], "difficulty": 1, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L4-007", "level": "L4", "type": "multi", "stem": "关于 `--auto-approve` / `--yolo`，下列说法正确的有哪些？", "options": ["它会强制 yolo 执行，即使同时给了 `--approval-mode`", "工具/用户侧的显式 deny 仍然生效", "显式的工具提示策略仍然生效", "它会绕过 restrictedFolders 的限制"], "answer": [0, 1, 2], "explanation": "官方原文：force yolo execution even when an explicit `--approval-mode` is also supplied；**tool/user denies and explicit tool prompt policies still apply**。而且 `tools.restrictedFolders` 里的目录无论什么模式（含 yolo 与 --auto-approve）每个动作都要显式批准。", "tags": ["approval-mode", "yolo", "safety", "restricted-folders"], "difficulty": 3, "source": "docs/approval-mode.md#modes"}, {"id": "L4-008", "level": "L4", "type": "single", "stem": "`tools.restrictedFolders` 的语义是？", "options": ["列出的目录里任何动作都需要显式批准，即使处于 yolo 或 --auto-approve", "列出的目录完全禁止访问", "列出的目录里自动批准", "只影响文件读取，不影响写入"], "answer": [0], "explanation": "官方原文：restrictedFolders 里的每个动作都需要显式批准，无论审批模式（yolo 和 --auto-approve 也一样），也无论之前记住了什么。它不是黑名单而是「永远要问」区。", "tags": ["safety", "restricted-folders", "settings"], "difficulty": 3, "source": "docs/approval-mode.md#restricted-folders"}, {"id": "L4-009", "level": "L4", "type": "multi", "stem": "`--mode` 支持哪些输出/传输模式？", "options": ["text", "json", "rpc", "acp", "rpc-ui"], "answer": [0, 1, 2, 3, 4], "explanation": "`--mode` 合法值：`text`（默认）、`json`、`rpc`、`acp`、`rpc-ui`。`rpc`/`acp` 是给外部客户端/协议用的，`rpc-ui` 配 `--no-ui` 可让扩展 headless。", "tags": ["output-mode", "rpc", "acp", "json"], "difficulty": 1, "source": "docs/cli-reference.md#output-modes---mode"}, {"id": "L4-010", "level": "L4", "type": "multi", "stem": "下列 flag 的作用，哪些描述是正确的？", "options": ["`--no-lsp` 禁用 LSP 工具、格式化与诊断", "`--no-pty` 禁用基于 PTY 的交互式 bash 执行", "`--advisor` 启用 advisor 运行时（被动审查每一轮并注入备注）", "`--no-pty` 会禁用所有 bash 调用"], "answer": [0, 1, 2], "explanation": "`--no-pty` 只禁**基于 PTY 的交互式** bash 执行，普通 bash 工具照常；`--advisor` 是被动审查型运行时，不是拦截器。", "tags": ["lsp", "pty", "advisor", "tools"], "difficulty": 3, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L4-011", "level": "L4", "type": "single", "stem": "关于系统提示词覆盖，`--system-prompt` 与 `--system-prompt-template` 的关系是？", "options": ["两者互斥；后者会把路径严格当作 Handlebars 模板读取", "两者可以同时用，后者优先", "`--system-prompt` 只能传文件路径", "两者都会追加到默认提示词后面"], "answer": [0], "explanation": "官方原文：`--system-prompt <text|file>` 是纯文本覆盖；`--system-prompt-template <path>` 严格把路径当 Handlebars 模板读，**与 `--system-prompt` 互斥**。想追加而不覆盖用 `--append-system-prompt`。", "tags": ["system-prompt", "mutual-exclusion"], "difficulty": 2, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L5-001", "level": "L5", "type": "single", "stem": "omp 的用户级主设置文件默认放在哪？", "options": ["~/.omp/agent/config.yml", "~/.omp/config.json", "~/Library/Application Support/omp/settings.json", "~/.config/omp/settings.yaml"], "answer": [0], "explanation": "用户级 base 是活动的 agent 目录（默认 `~/.omp/agent`），主设置文件是 `config.yml`（也接受 `config.yaml`）。旧的 `settings.json` 只在两个 YAML 都不存在时用于迁移。", "tags": ["config", "paths"], "difficulty": 1, "source": "docs/config-usage.md#1-config-roots-and-source-order"}, {"id": "L5-002", "level": "L5", "type": "single", "stem": "关于项目级配置 `<cwd>/.omp`，说法正确的是？", "options": ["它按工作目录走，不随 profile 变化；项目级配置在所有 profile 下加载方式相同", "它随 profile 变化，每个 profile 各有一份", "只有当项目根有 .omp/ 非空时才加载", "它优先级一定高于用户级配置"], "answer": [0], "explanation": "官方原文：项目级 base `<cwd>/.omp` **不是** profile-scoped，在每个 profile 下加载方式一致；「某个 profile 只看得到自己的 OMP 配置」只针对用户级。", "tags": ["config", "profile", "paths"], "difficulty": 3, "source": "docs/config-usage.md#profiles"}, {"id": "L5-003", "level": "L5", "type": "single", "stem": "同时存在 `OMP_PROFILE` 与 `PI_PROFILE` 时用哪个？", "options": ["OMP_PROFILE 优先，哪怕它被显式设为空；PI_PROFILE 只是 legacy 兜底", "PI_PROFILE 优先", "两者拼起来当 profile 名", "报错要求只设一个"], "answer": [0], "explanation": "官方原文：`OMP_PROFILE` 在被定义时总是赢（**包括它被显式设为空**）；`PI_PROFILE` 只是 legacy 兜底，仅在 `OMP_PROFILE` 未定义时使用。`default`、空串或纯空白表示默认 profile。", "tags": ["profile", "env-vars", "legacy"], "difficulty": 3, "source": "docs/config-usage.md#profiles"}, {"id": "L5-004", "level": "L5", "type": "single", "stem": "`PI_CODING_AGENT_DIR` 这个环境变量的生效范围是？", "options": ["仅默认 profile 生效，命名 profile 会忽略它", "所有 profile 都生效", "只对项目级配置生效", "只对 MCP 生效"], "answer": [0], "explanation": "官方原文：`PI_CODING_AGENT_DIR` 替换整个 agent 目录，但**只在默认 profile 下**有效；命名 profile 忽略它。要给某个 profile 单独指定目录，用 `--profile` + 该 profile 自己的路径。", "tags": ["env-vars", "profile", "paths"], "difficulty": 3, "source": "docs/config-usage.md#profiles"}, {"id": "L5-005", "level": "L5", "type": "single", "stem": "同时用 `PI_CONFIG_FILES` 和多个 `--config` 覆盖时，加载顺序是怎样的？", "options": ["PI_CONFIG_FILES 里的条目先于 --config 文件加载；overlay 列表中后面的文件覆盖前面的", "--config 先加载，PI_CONFIG_FILES 后加载", "两者互相覆盖，顺序随机", "只有第一个 --config 生效"], "answer": [0], "explanation": "官方原文：overlay 列表里**后面的文件覆盖前面的**，`PI_CONFIG_FILES` 的条目**先于** `--config` 文件加载。`--config` 可重复使用。", "tags": ["config", "overlay", "env-vars"], "difficulty": 3, "source": "docs/config-usage.md"}, {"id": "L5-006", "level": "L5", "type": "single", "stem": "通过环境变量设置的配置，会被写回 `config.yml` 吗？", "options": ["不会，环境变量永不写回配置文件", "会，在下次启动时固化", "只在 PI_ 前缀的变量上会", "写进 agent.db 而不是 config.yml"], "answer": [0], "explanation": "官方原文：环境变量**永不**被写回 `config.yml`。所以「我改了 PI_ 变量为什么配置文件里没变」不是 bug——它本来就不该变。", "tags": ["env-vars", "config", "pitfall"], "difficulty": 2, "source": "docs/config-usage.md"}, {"id": "L5-007", "level": "L5", "type": "single", "stem": "命名 profile 下，keybindings 的加载是唯一的例外，这个例外指的是？", "options": ["命名 profile 会把默认 profile 的 ~/.omp/agent/keybindings.* 合并到自己目录下，profile 内的同名条目逐条覆盖", "命名 profile 完全没有 keybindings", "keybindings 只在默认 profile 下生效，其它 profile 一律用默认键盘", "keybindings 会被写回默认 profile"], "answer": [0], "explanation": "官方原文：Keybindings 是例外——命名 profile 会把默认 profile 的 keybindings.* 合并进自己的目录，profile 文件按绑定逐条覆盖；继承来的文件对 profile 进程是只读的。理由是「键盘没换人」。", "tags": ["profile", "keybindings", "exception"], "difficulty": 3, "source": "docs/config-usage.md#profiles"}, {"id": "L5-008", "level": "L5", "type": "multi", "stem": "omp 会自动读取项目里已有的这些上下文文件/目录（除 AGENTS.md 外）？", "options": ["CLAUDE.md", ".claude/ 下的 skills 与 commands", ".codex/config.toml", "opencode.json", ".agents/"], "answer": [0, 1, 2, 3, 4], "explanation": "上游 README：omp 读项目里已经提交的 `AGENTS.md`、`CLAUDE.md`、`.claude/` 的 skills/commands/MCP servers、Codex 的 `.codex/config.toml` 与 skills、OpenCode 的 `opencode.json`、以及 `.agents/`。但**从不**读别的工具的 `~/` 目录配置。", "tags": ["context-files", "rules", "interop"], "difficulty": 2, "source": "README.md"}, {"id": "L5-009", "level": "L5", "type": "multi", "stem": "关于「关掉某类自动加载」的 flag，正确的有哪些？", "options": ["`--no-context-files` 关闭 AGENTS.md、CLAUDE.md 等上下文文件（对 cwd 与每个 --add-dir 根都生效，子代理继承该状态）", "`--no-rules` 关闭 rules 的发现与加载", "`--no-skills` 关闭 skills 的发现与加载", "`--no-extensions` 会让显式 `-e/--extension` 指定的扩展也失效"], "answer": [0, 1, 2], "explanation": "`--no-extensions` 只关**自动发现**，显式 `-e` 路径仍然生效（官方原文：explicit `-e` paths still work）。所以第 4 项错。", "tags": ["context-files", "rules", "skills", "extensions", "pitfall"], "difficulty": 3, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L5-010", "level": "L5", "type": "single", "stem": "首次启动时，旧的 `~/.omp/agent/settings.json` 会怎样？", "options": ["仅当两个 YAML 文件都不存在时用于迁移，并合并 agent.db 里的旧 DB 设置（冲突时 DB 赢），迁移后原文件被改名备份", "始终与 config.yml 同时生效，优先级更高", "被直接删除", "被移动到 ~/.omp/legacy/ 并继续生效"], "answer": [0], "explanation": "官方原文：legacy `settings.json` 仅当两个 YAML 都不存在时用于迁移；迁移成功后会合并 `agent.db` 里的旧 DB 设置（**DB 值冲突时赢**），写出 `config.yml`，原文件改名成 `settings.json.bak` 留底。", "tags": ["config", "migration", "settings"], "difficulty": 3, "source": "docs/config-usage.md"}, {"id": "L6-001", "level": "L6", "type": "single", "stem": "要写「omp 自己拥有」的 MCP 服务器配置，项目级与用户级的主文件分别是？", "options": [".omp/mcp.json 与 ~/.omp/agent/mcp.json", "mcp.json 与 ~/.mcp.json", ".claude/mcp.json 与 ~/Library/mcp.json", ".omp/settings.json 与 ~/.omp/settings.json"], "answer": [0], "explanation": "官方推荐：项目级 `.omp/mcp.json`、用户级 `~/.omp/agent/mcp.json`（命名 profile 下是 `~/.omp/profiles/<name>/agent/mcp.json`）。项目根的 `mcp.json` / `.mcp.json` 只是「别的 MCP 客户端也能读的便携兜底」，不是 omp 的主配置。", "tags": ["mcp", "config", "paths"], "difficulty": 2, "source": "docs/mcp-config.md#preferred-config-locations"}, {"id": "L6-002", "level": "L6", "type": "multi", "stem": "MCP 服务器支持的传输方式有哪些？", "options": ["stdio", "http", "sse", "ftp", "carrier-pigeon"], "answer": [0, 1, 2], "explanation": "mcp-config.md 明确列出三种传输：`stdio`、`http`、`sse`。其余的是玩笑。", "tags": ["mcp", "transport"], "difficulty": 1, "source": "docs/mcp-config.md"}, {"id": "L6-003", "level": "L6", "type": "single", "stem": "从插件市场安装一个插件时，如何决定装到用户级还是项目级？", "options": ["用 `--scope user|project` 指定", "靠当前目录自动判断", "先 `omp plugin enable` 再 install", "由 marketplace 目录决定"], "answer": [0], "explanation": "`/marketplace install [--force] [--scope user|project] name@marketplace`，卸载/升级/启用同样支持 `--scope`。作用域决定装进用户级还是项目级配置。", "tags": ["marketplace", "plugin", "scope"], "difficulty": 2, "source": "docs/marketplace.md#plugin-operations"}, {"id": "L6-004", "level": "L6", "type": "single", "stem": "`--trusted-extension <abs-path>` 的语义是？", "options": ["对**已存在的绝对路径模块文件**做精确白名单，同时关闭环境性扩展发现与包根子目录发现；且不能与 `--extension`/`-e`/`--hook` 组合", "给任意目录里的扩展开信任", "把扩展发布到市场", "禁用所有扩展"], "answer": [0], "explanation": "官方原文：exact allowlist of existing absolute module files（repeatable）；disables ambient extension discovery and package-root sub-discovery；**cannot be combined with** `--extension`/`-e`/`--hook`。这是「严格模式」开关。", "tags": ["extensions", "security", "mutual-exclusion"], "difficulty": 3, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L6-005", "level": "L6", "type": "single", "stem": "`--skills git-*,docker` 的作用是？", "options": ["用逗号分隔的 glob 模式过滤要加载的 skills", "创建两个新 skill", "禁用所有 skill", "指定 skill 的安装目录"], "answer": [0], "explanation": "`--skills <globs>` 是逗号分隔的 glob 过滤（如 `git-*`、`docker`），用来缩小加载范围。彻底关掉用 `--no-skills`。", "tags": ["skills", "filter"], "difficulty": 1, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L6-006", "level": "L6", "type": "multi", "stem": "关于插件/扩展的加载入口，哪些说法正确？", "options": ["`--extension <path>` / `-e <path>` 可重复，用于加载单个扩展", "`--plugin-dir <dir>` 可重复，把本地插件目录加入发现范围", "`--hook <path>` 可重复，加载 hook/扩展文件", "`--plugin-dir` 只能传一次，传多次会报错"], "answer": [0, 1, 2], "explanation": "三个都是 repeatable；`--plugin-dir` 传多次不报错而是累加（官方标注 repeatable）。", "tags": ["extensions", "plugins", "hooks", "flags"], "difficulty": 2, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L6-007", "level": "L6", "type": "single", "stem": "`/plugins list` 与 `/marketplace installed` 的区别是？", "options": ["`/plugins list` 列出 npm/link 与市场三类插件；`/marketplace installed` 只列已安装的市场插件", "两者完全等价", "`/plugins list` 只能列扩展，不能列插件", "`/marketplace installed` 会自动下载全部市场插件"], "answer": [0], "explanation": "官方表格：`/plugins list` = List npm/link and marketplace plugins；`/marketplace installed` = List installed **marketplace** plugins。前者是全量视图，后者是市场子集。", "tags": ["plugins", "marketplace"], "difficulty": 2, "source": "docs/marketplace.md#plugin-operations"}, {"id": "L6-008", "level": "L6", "type": "multi", "stem": "`/memory` slash 命令支持哪些子命令？", "options": ["view", "sync", "queue", "clear", "deploy", "compile"], "answer": [0, 1, 2, 3], "explanation": "官方子命令表：`view`/`stats`/`diagnose`/`queue`/`sync`/`clear`/`reset`/`enqueue`/`rebuild`/`mm …`。`deploy`、`compile` 不存在。", "tags": ["memory", "slash-command"], "difficulty": 2, "source": "docs/memory.md#memory-slash-command"}, {"id": "L6-009", "level": "L6", "type": "single", "stem": "想让 omp 自动从会话里「捕获教训（lessons）」，需要做什么？", "options": ["在配置里开启 `autolearn.enabled`，使 `learn` 工具可用", "运行 `omp install learn`", "设置 `OMP_LEARN=1` 环境变量", "安装 mnemosyne 插件"], "answer": [0], "explanation": "官方文档：Enable `autolearn.enabled` to make the `learn` tool available。捕获 lessons 是配置项开关，不是插件也不是环境变量。", "tags": ["memory", "autolearn", "config"], "difficulty": 3, "source": "docs/memory.md#capturing-lessons"}, {"id": "L6-010", "level": "L6", "type": "single", "stem": "`omp agents` 这个子命令管的是什么？", "options": ["管理内置的任务型 agent（bundled task agents）", "管理 MCP 服务器", "管理模型路由与额度", "管理 marketplace 订阅"], "answer": [0], "explanation": "子命令表原文：`agents` = Manage bundled task agents（详见 task-agent-discovery.md）。它管的是子代理/任务型 agent，不是 MCP 或模型。", "tags": ["agents", "subagent", "cli-basics"], "difficulty": 2, "source": "docs/cli-reference.md#subcommands"}, {"id": "L7-001", "level": "L7", "type": "single", "stem": "prewalk 机制的核心作用是？", "options": ["规划到达实施阶段时，做一次性交接：让规划模型先勘察仓库、建 todo、动手改一点，再把会话交给更便宜/更快的目标模型继续", "在每次会话开始前预热模型缓存", "自动重放上一次会话的上下文", "并行跑多个模型投票"], "answer": [0], "explanation": "prewalk.md 原文：a one-shot handoff from the active model to a faster or cheaper model **after planning reaches implementation**——起始模型先勘察、建 todo、开始改动，目标模型接着干。它是**一次性**交接，不是每轮都切。", "tags": ["prewalk", "handoff", "workflow"], "difficulty": 2, "source": "docs/prewalk.md"}, {"id": "L7-002", "level": "L7", "type": "multi", "stem": "关于 prewalk 的开关与目标，正确的有哪些？", "options": ["默认关闭，需 `omp config set prewalk.enabled true` 打开", "默认交接目标 `prewalk.into` 是 `@smol` 角色", "`prewalk.from` 默认是 `@default`（规划模型）", "配置文件里的 prewalk 设置对 resumed / imported 会话同样生效"], "answer": [0, 1, 2], "explanation": "官方原文：Prewalk is **off by default**；`prewalk.into` 默认 `@smol`；`prewalk.from` 默认 `@default`。第 4 项错——**配置的设置只装填新会话，不作用于 resumed/imported 会话**，这种场景要用显式会话 flag 来装填。", "tags": ["prewalk", "config", "roles"], "difficulty": 3, "source": "docs/prewalk.md"}, {"id": "L7-003", "level": "L7", "type": "single", "stem": "`--goal <objective>` 的使用限制，正确的是？", "options": ["只支持交互模式，且不能与位置提示词、`--resume`/`--continue`/`--fork`、导入、`--plan-yolo`、`--no-tools` 同时使用", "可以和 `--resume` 一起用，先恢复会话再定目标", "必须配合 `--plan-yolo`", "只能在 print 模式下使用"], "answer": [0], "explanation": "官方原文：`--goal` 需要 `goal.enabled`，**仅交互**；会绕过 autoResume；并被「位置提示词、`@file`、stdin 输入、`--resume`/`--continue`/`--fork`/导入、`--plan-yolo`、`--no-tools`、启动时 plan 模式」这些组合拒绝。", "tags": ["goal-mode", "mutual-exclusion", "workflow"], "difficulty": 3, "source": "docs/cli-reference.md#launch-flags"}, {"id": "L7-004", "level": "L7", "type": "multi", "stem": "以下哪些是 omp 的 magic keywords（在提示词里作为独立词出现，会注入隐藏指令）？", "options": ["ultrathink", "chillax", "orchestrate", "workflowz", "jevify", "yolo-please"], "answer": [0, 1, 2, 3, 4], "explanation": "官方词表：`ultrathink`（加强推理）、`chillax`（降低推理档）、`orchestrate`（多 agent 编排契约）、`workflowz`（基于 eval kernel 的确定性多子代理工作流）、`jevify`（eval kernel 的批量判定契约）。`yolo-please` 不存在。", "tags": ["magic-keywords", "thinking"], "difficulty": 2, "source": "docs/magic-keywords.md"}, {"id": "L7-005", "level": "L7", "type": "multi", "stem": "magic keyword 的注入前提，正确的有哪些？", "options": ["`orchestrate` 需要 `task` 工具启用", "`workflowz` 需要 `eval` 与 `task` 同时启用才注入", "`jevify` 需要 `eval` 启用才注入", "所有 magic keyword 在任何配置下都会注入"], "answer": [0, 1, 2], "explanation": "官方原文：`orchestrate` 的 notice requires `task` to be enabled；`workflowz` only when **both** `eval` and `task` are active；`jevify` only when `eval` is active。第 4 项错。", "tags": ["magic-keywords", "tools", "eval"], "difficulty": 3, "source": "docs/magic-keywords.md"}, {"id": "L7-006", "level": "L7", "type": "single", "stem": "omp 一共内置了哪几个模型角色？", "options": ["default、smol、slow、plan、commit、vision、task、advisor、tiny 共 9 个", "default、smol、slow、plan 共 4 个", "只有 default 一个，其余靠 --model 临时指定", "default、fast、smart、cheap 四个"], "answer": [0], "explanation": "上游 README：Nine roles route work by intent —— `default`（普通轮次）、`smol`（廉价子代理扇出）、`slow`（深度推理）、`plan`（plan 模式）、`commit`（changelog），另有 `vision`、`task`、`advisor`、`tiny` 各司其职。", "tags": ["roles", "model"], "difficulty": 2, "source": "README.md"}, {"id": "L7-007", "level": "L7", "type": "multi", "stem": "关于模型切换方式，正确的有哪些？", "options": ["启动时用 `--smol` / `--slow` / `--plan` 覆盖对应角色", "`Ctrl+P` 在为当前角色配置的模型之间轮换", "会话中用 `/model` slash 命令换模型", "`Ctrl+P` 只能在会话启动前使用"], "answer": [0, 1, 2], "explanation": "官方原文：Override at launch with `--smol`, `--slow`, or `--plan`；cycle through the configured models for the active role with `Ctrl+P`；swap the active model mid-session with the `/model` slash command。第 4 项错——轮换发生在会话进行中。", "tags": ["roles", "model", "keybindings"], "difficulty": 2, "source": "README.md"}, {"id": "L7-008", "level": "L7", "type": "multi", "stem": "要把 omp 塞进 CI 流水线无人值守跑，下列组合合理的有哪些？", "options": ["`omp -p \"...\"` 非交互处理完即退出", "`--mode json` 输出结构化事件便于下游解析", "`--max-time 10m` 给运行设硬上限", "`--wait-async` 让进程等所有后台任务结束后再退出"], "answer": [0, 1, 2, 3], "explanation": "CI 四件套都对：`-p` 单发、`--mode json` 机器可读、`--max-time` 兜底超时、`--wait-async` 让后台任务（bash/task）跑完再收工。注意 print 模式**默认会取消**后台任务，想等就得显式 `--wait-async`。", "tags": ["ci", "headless", "print-mode"], "difficulty": 2, "source": "docs/cli-reference.md#headless--print-mode"}, {"id": "L7-009", "level": "L7", "type": "single", "stem": "想在手机上驱动跑在服务器上的 omp，omp 这边应该用哪种模式？", "options": ["`--mode rpc` 或 `--mode rpc-ui`（外部客户端通过 RPC 接管会话）", "`--mode acp`", "`--mode text`", "`omp export`"], "answer": [0], "explanation": "rpc / rpc-ui 是给外部客户端（桌面 GUI、ompanion、Paseo 这类移动端协同方案）接管会话用的；acp 是 ACP（Agent Client Protocol）服务端模式；text 只是纯文本输出。", "tags": ["rpc", "mobile", "acp"], "difficulty": 2, "source": "docs/cli-reference.md#output-modes---mode"}, {"id": "L7-010", "level": "L7", "type": "single", "stem": "`omp commit` 这个命令的特点是？", "options": ["读工作树后把无关改动拆成有依赖顺序的原子提交，并在写入前校验；锁文件直接排除", "一次性把全部改动压成一个提交", "只提交 .gitignore 里列出的文件", "先 push 再 commit"], "answer": [0], "explanation": "上游 README：omp commit 读取工作树（git_overview / git_file_diff / git_hunk），把无关改动**按依赖顺序**拆成原子提交；存在环的拆分会被拒绝、不会写盘；锁文件整类排除。它不是 `git commit -a` 的皮。", "tags": ["git", "commit", "workflow"], "difficulty": 3, "source": "README.md"}], "levels": [{"id": "L1", "name": "认识与安装", "chapters": ["01-安装与第一课.md"], "blurb": "定位/安装方式/Alpine-iSH 注意事项/旗标"}, {"id": "L2", "name": "首次会话与模型", "chapters": ["02-会话与模型.md"], "blurb": "launch 路由/print 模式/模型与角色/思考档位"}, {"id": "L3", "name": "会话生命周期", "chapters": ["02-会话与模型.md"], "blurb": "continue/resume/restore/fork/导入/profile"}, {"id": "L4", "name": "工具与审批", "chapters": ["03-工具审批与配置.md"], "blurb": "工具白名单/审批四档/plan 模式/输出模式"}, {"id": "L5", "name": "配置与上下文", "chapters": ["03-工具审批与配置.md"], "blurb": "config.yml/profile 隔离/PI_* 环境变量/上下文文件"}, {"id": "L6", "name": "扩展生态", "chapters": ["04-扩展与进阶工作流.md"], "blurb": "插件与市场/MCP/custom tools/记忆/子代理"}, {"id": "L7", "name": "进阶工作流", "chapters": ["04-扩展与进阶工作流.md"], "blurb": "prewalk/goal mode/magic keywords/headless 编排/rpc"}]};
+const LS_KEY = "omp-quiz-console-v1";
+const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+const QUESTIONS = (QUIZ_BANK && QUIZ_BANK.questions) || [];
+const LEVELS = (QUIZ_BANK && QUIZ_BANK.meta && QUIZ_BANK.meta.levels) || [];
+
+const state = {
+  level: "ALL",
+  tags: new Set(),
+  pool: [],
+  index: 0,
+  picks: [],
+  answered: false,
+  session: [],          // 本页会话记录
+  store: loadStore(),
+  forced: null          // 强制重做的单题 id
+};
+
+function $(id) { return document.getElementById(id); }
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+/** 反引号内容渲染成等宽 <code>（命令块友好） */
+function fmtText(s) {
+  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+function lettersOf(idx) {
+  if (!idx || !idx.length) return "（未作答）";
+  return idx.map(function (i) { return LETTERS[i] || ("#" + i); }).join(",");
+}
+
+/* ---------------- 本机存储 ---------------- */
+function loadStore() {
+  const base = { total: 0, correct: 0, byLevel: {}, wrong: {}, rounds: 0 };
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return base;
+    const o = JSON.parse(raw) || {};
+    return {
+      total: o.total || 0,
+      correct: o.correct || 0,
+      byLevel: o.byLevel || {},
+      wrong: o.wrong || {},
+      rounds: o.rounds || 0
+    };
+  } catch (e) {
+    return base;
+  }
+}
+function saveStore() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state.store)); } catch (e) { /* 隐私模式忽略 */ }
+}
+
+/* ---------------- 级别 / 标签 ---------------- */
+function allTags() {
+  const set = new Set();
+  QUESTIONS.forEach(function (q) { (q.tags || []).forEach(function (t) { set.add(t); }); });
+  return Array.from(set).sort();
+}
+function levelName(id) {
+  for (let i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === id) return LEVELS[i].name || id;
+  return id;
+}
+function levelChapters(id) {
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (LEVELS[i].id === id && (LEVELS[i].chapters || []).length) return LEVELS[i].chapters;
+  }
+  var fallback = {
+    L1: ["01-安装与第一课.md"], L2: ["02-会话与模型.md"],
+    L3: ["02-会话与模型.md", "03-工具审批与配置.md"], L4: ["03-工具审批与配置.md"],
+    L5: ["03-工具审批与配置.md"], L6: ["04-扩展与进阶工作流.md"], L7: ["04-扩展与进阶工作流.md"]
+  };
+  return fallback[id] || [];
+}
+function chaptersOfTags(tags) {
+  var out = [];
+  QUESTIONS.forEach(function (q) {
+    if ((q.tags || []).some(function (t) { return tags.indexOf(t) >= 0; })) {
+      levelChapters(q.level).forEach(function (c) { if (out.indexOf(c) < 0) out.push(c); });
+    }
+  });
+  return out;
+}
+
+function renderChips() {
+  const lc = $("levelChips");
+  const levels = ["ALL"].concat(LEVELS.map(function (l) { return l.id; }));
+  lc.innerHTML = "";
+  levels.forEach(function (id) {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.level === id ? " on" : "");
+    const n = id === "ALL" ? QUESTIONS.length
+      : QUESTIONS.filter(function (q) { return q.level === id; }).length;
+    b.textContent = (id === "ALL" ? "全部 " : id + " ") + n;
+    b.onclick = function () { state.level = id; state.forced = null; buildPool(); renderChips(); renderQuiz(); };
+    lc.appendChild(b);
+  });
+
+  const tc = $("tagChips");
+  tc.innerHTML = "";
+  allTags().forEach(function (t) {
+    const b = document.createElement("button");
+    b.className = "chip tag" + (state.tags.has(t) ? " on" : "");
+    b.textContent = t;
+    b.onclick = function () {
+      if (state.tags.has(t)) state.tags.delete(t); else state.tags.add(t);
+      state.forced = null; buildPool(); renderChips(); renderQuiz();
+    };
+    tc.appendChild(b);
+  });
+  const meta = QUIZ_BANK && QUIZ_BANK.meta ? QUIZ_BANK.meta : {};
+  $("bankMeta").textContent = (meta.title || "题库") + " · " + QUESTIONS.length + " 题";
+}
+
+function buildPool() {
+  if (state.forced) {
+    state.pool = QUESTIONS.filter(function (q) { return q.id === state.forced; });
+    return;
+  }
+  state.pool = QUESTIONS.filter(function (q) {
+    if (state.level !== "ALL" && q.level !== state.level) return false;
+    if (state.tags.size) {
+      var tags = q.tags || [];
+      var hit = false;
+      state.tags.forEach(function (t) { if (tags.indexOf(t) >= 0) hit = true; });
+      if (!hit) return false;
+    }
+    return true;
+  });
+}
+
+/* ---------------- 答题 ---------------- */
+function renderQuiz() {
+  const area = $("quizArea");
+  $("poolHint").textContent = state.forced
+    ? "重做 " + state.forced
+    : "候选 " + state.pool.length + " 题";
+
+  if (!state.pool.length) {
+    area.innerHTML = '<div class="empty">当前筛选条件下没有题目，换个级别或标签试试。</div>';
+    return;
+  }
+  if (state.index >= state.pool.length) { renderSummary(area); return; }
+  const q = state.pool[state.index];
+  state.picks = [];
+  state.answered = false;
+
+  const isMulti = q.type === "multi";
+  let html = "";
+  html += '<div class="q-meta">';
+  html += '<span class="badge">' + esc(q.id) + "</span>";
+  html += '<span class="badge">' + esc(q.level) + " · " + esc(levelName(q.level)) + "</span>";
+  html += '<span class="badge">难度 ' + (q.difficulty || 1) + "</span>";
+  html += '<span class="badge' + (isMulti ? " type-multi" : "") + '">' + (isMulti ? "多选" : "单选") + "</span>";
+  html += "</div>";
+  html += '<div class="q-stem">' + fmtText(q.stem) + "</div>";
+  html += '<div class="opts" id="optBox">';
+  (q.options || []).forEach(function (opt, i) {
+    html += '<button class="opt" data-i="' + i + '"><span class="k">' + (LETTERS[i] || i + 1) +
+            '</span><span class="txt">' + fmtText(opt) + "</span></button>";
+  });
+  html += "</div>";
+  html += '<div class="row" style="margin-top:14px">';
+  html += '<button class="btn primary" id="btnSubmit" disabled>' + (isMulti ? "提交（多选）" : "提交") + "</button>";
+  html += '<button class="btn ghost" id="btnSkip">跳过</button>';
+  html += "</div>";
+  html += '<div id="verdictBox"></div>';
+  area.innerHTML = html;
+
+  Array.prototype.forEach.call(area.querySelectorAll(".opt"), function (el) {
+    el.onclick = function () { togglePick(parseInt(el.getAttribute("data-i"), 10), isMulti); };
+  });
+  $("btnSubmit").onclick = submitAnswer;
+  $("btnSkip").onclick = function () { state.index++; renderQuiz(); };
+}
+
+function togglePick(i, isMulti) {
+  if (state.answered) return;
+  var q = state.pool[state.index];
+  if (!isMulti) {
+    state.picks = [i];
+  } else {
+    var at = state.picks.indexOf(i);
+    if (at >= 0) state.picks.splice(at, 1); else state.picks.push(i);
+    state.picks.sort(function (a, b) { return a - b; });
+  }
+  Array.prototype.forEach.call($("optBox").querySelectorAll(".opt"), function (el) {
+    var idx = parseInt(el.getAttribute("data-i"), 10);
+    if (state.picks.indexOf(idx) >= 0) el.classList.add("sel"); else el.classList.remove("sel");
+  });
+  $("btnSubmit").disabled = state.picks.length === 0;
+}
+
+function submitAnswer() {
+  if (state.answered) return;
+  const q = state.pool[state.index];
+  state.answered = true;
+  const answer = (q.answer || []).slice().sort();
+  const mine = state.picks.slice().sort();
+  const ok = mine.length === answer.length && mine.every(function (v, i) { return v === answer[i]; });
+
+  Array.prototype.forEach.call($("optBox").querySelectorAll(".opt"), function (el) {
+    var idx = parseInt(el.getAttribute("data-i"), 10);
+    el.disabled = true;
+    if (answer.indexOf(idx) >= 0) el.classList.add("right");
+    else if (mine.indexOf(idx) >= 0) el.classList.add("wrong");
+  });
+
+  let v = "";
+  v += '<div class="verdict ' + (ok ? "ok" : "bad") + '">';
+  v += '<div class="headline">' + (ok ? "✅ 正确！" : "❌ 错误 —— 正确答案：" + lettersOf(answer)) + "</div>";
+  v += '<div class="expl">你的选择：' + lettersOf(mine) + "</div>";
+  if (q.explanation) v += '<div class="expl">' + fmtText(q.explanation) + "</div>";
+  const chapters = chaptersOfTags(q.tags || []);
+  if (chapters.length) v += '<div class="expl">对应章节：' + chapters.map(function (c) { return "docs/" + esc(c); }).join("、") + "</div>";
+  v += "</div>";
+  v += '<div class="row" style="margin-top:12px"><button class="btn primary" id="btnNext">' +
+       (state.index + 1 >= state.pool.length ? "查看本轮小结" : "下一题") + "</button></div>";
+  $("verdictBox").innerHTML = v;
+  $("btnNext").onclick = function () { state.index++; renderQuiz(); };
+
+  recordAnswer(q, mine, ok);
+  renderStats();
+}
+
+function recordAnswer(q, mine, ok) {
+  state.session.push({ id: q.id, level: q.level, picks: mine, ok: ok, tags: q.tags || [] });
+  const st = state.store;
+  st.total = (st.total || 0) + 1;
+  if (ok) st.correct = (st.correct || 0) + 1;
+  if (!st.byLevel[q.level]) st.byLevel[q.level] = { total: 0, correct: 0 };
+  st.byLevel[q.level].total += 1;
+  if (ok) st.byLevel[q.level].correct += 1;
+  if (!ok) {
+    if (!st.wrong[q.id]) st.wrong[q.id] = { count: 0, picks: [], level: q.level, tags: q.tags || [] };
+    st.wrong[q.id].count += 1;
+    st.wrong[q.id].picks = mine;
+    st.wrong[q.id].level = q.level;
+    st.wrong[q.id].tags = q.tags || [];
+    st.wrong[q.id].last = new Date().toISOString();
+  } else if (st.wrong[q.id]) {
+    st.wrong[q.id].fixed = (st.wrong[q.id].fixed || 0) + 1;
+  }
+  saveStore();
+}
+
+function renderSummary(area) {
+  const s = state.session;
+  const ok = s.filter(function (x) { return x.ok; }).length;
+  const pct = s.length ? Math.round((100 * ok) / s.length) : 0;
+  let html = '<div class="verdict ok" style="border-color:var(--accent-dim)">';
+  html += '<div class="headline">本轮小结：' + ok + " / " + s.length + " 正确（" + pct + "%）</div>";
+  html += '<div class="expl">累计：' + (state.store.total || 0) + " 题，正确率 " + accPct() + "</div>";
+  html += "</div>";
+  html += '<div class="row" style="margin-top:12px"><button class="btn primary" id="btnAgain">再来一轮</button>' +
+          '<button class="btn" id="btnExport2">导出本轮反馈</button></div>';
+  area.innerHTML = html;
+  $("btnAgain").onclick = function () { state.index = 0; state.session = []; renderQuiz(); };
+  $("btnExport2").onclick = function () { exportFeedback(true); };
+}
+
+function accPct() {
+  const t = state.store.total || 0;
+  if (!t) return "0%";
+  return (100 * (state.store.correct || 0) / t).toFixed(1) + "%";
+}
+
+/* ---------------- 统计面板 ---------------- */
+function renderStats() {
+  const st = state.store;
+  const t = st.total || 0, c = st.correct || 0;
+  const ratio = t ? c / t : 0;
+  const C = 2 * Math.PI * 52;
+  const ring = $("ringFg");
+  ring.style.strokeDasharray = C.toFixed(2);
+  ring.style.strokeDashoffset = (C * (1 - ratio)).toFixed(2);
+  ring.setAttribute("stroke", t === 0 ? "#3d5a80" : (ratio >= 0.8 ? "#3fd07a" : (ratio >= 0.5 ? "#ffc857" : "#ff6b6b")));
+  $("ringNum").textContent = t ? Math.round(ratio * 100) + "%" : "—";
+  $("ringSub").textContent = t ? (c + " / " + t + " 正确") : "正确率";
+  $("stTotal").textContent = t;
+  $("stRight").textContent = c;
+  $("stWrong").textContent = t - c;
+  $("stRound").textContent = state.session.length;
+
+  const box = $("levelBars");
+  box.innerHTML = "";
+  const ids = LEVELS.map(function (l) { return l.id; });
+  Object.keys(st.byLevel || {}).forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
+  if (!ids.length) {
+    box.innerHTML = '<div class="empty">还没有数据，先答几题。</div>';
+  } else {
+    ids.forEach(function (id) {
+      const lv = (st.byLevel || {})[id] || { total: 0, correct: 0 };
+      const r = lv.total ? lv.correct / lv.total : 0;
+      const d = document.createElement("div");
+      d.className = "lvl";
+      d.innerHTML = '<div class="lvl-row"><span class="id">' + esc(id) + "</span>" +
+        "<span>" + esc(levelName(id)) + " ｜ " + lv.correct + "/" + lv.total +
+        " ｜ " + (lv.total ? Math.round(r * 100) + "%" : "—") + "</span></div>" +
+        '<div class="bar"><i style="width:' + (r * 100).toFixed(1) + '%"></i></div>';
+      box.appendChild(d);
+    });
+  }
+  renderWrong();
+}
+
+/* ---------------- 错题本 ---------------- */
+function renderWrong() {
+  const w = state.store.wrong || {};
+  const ids = Object.keys(w);
+  const list = $("wrongList");
+  $("wrongHint").textContent = ids.length ? ids.length + " 道待订正" : "暂无错题";
+  if (!ids.length) {
+    list.innerHTML = '<div class="empty">错题本是空的 —— 答错的题会自动收进来，重做正确后自动标记为已订正。</div>';
+    return;
+  }
+  list.innerHTML = "";
+  ids.forEach(function (id) {
+    const info = w[id];
+    const q = QUESTIONS.filter(function (x) { return x.id === id; })[0];
+    const d = document.createElement("div");
+    d.className = "wrong-item";
+    let html = '<div class="w-title">' + (q ? fmtText(q.stem) : esc(id)) + "</div>";
+    html += '<div class="w-meta"><span class="badge">' + esc(id) + "</span>";
+    html += "<span>" + esc(info.level || "") + "</span>";
+    html += "<span>错 " + (info.count || 1) + " 次</span>";
+    (info.tags || []).forEach(function (t) { html += '<span class="tag-pill">' + esc(t) + "</span>"; });
+    html += "</div>";
+    html += '<div class="row" style="margin-top:9px"><button class="btn" data-redo="' + esc(id) + '">重做</button></div>';
+    d.innerHTML = html;
+    list.appendChild(d);
+  });
+  Array.prototype.forEach.call(list.querySelectorAll("[data-redo]"), function (b) {
+    b.onclick = function () {
+      state.forced = b.getAttribute("data-redo");
+      state.index = 0; state.session = [];
+      buildPool(); renderQuiz();
+      $("quizCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  });
+}
+
+/* ---------------- 导出反馈包 ---------------- */
+function buildFeedbackMarkdown() {
+  const st = state.store;
+  const session = state.session;
+  const sOk = session.filter(function (x) { return x.ok; }).length;
+  const sPct = session.length ? (100 * sOk / session.length).toFixed(1) : "0.0";
+  const round = (st.rounds || 0) + 1;
+  const wrongIds = Object.keys(st.wrong || {});
+
+  let md = "";
+  md += "# omp 教程学习反馈 · 第 " + round + " 轮\n\n";
+  md += "> 由网页学习控制台导出（本地答题数据）。\n";
+  md += "> 填好后保存为 `feedback/round-" + round + ".md`，再执行：\n";
+  md += "> `python3 tools/omp-quiz.py iterate --feedback feedback/round-" + round + ".md`\n\n";
+  md += "---\n\n";
+
+  md += "## 1. 本次统计（自动生成）\n\n";
+  md += "- 本轮答题次数: " + session.length + "\n";
+  md += "- 本轮答对: " + sOk + " ｜ 本轮正确率: " + sPct + "%\n";
+  md += "- 累计答题次数: " + (st.total || 0) + "\n";
+  md += "- 累计正确率: " + accPct() + "\n";
+  Object.keys(st.byLevel || {}).forEach(function (id) {
+    const lv = st.byLevel[id];
+    md += "- 级别 " + id + "（" + levelName(id) + "）：正确率 " +
+      (lv.total ? Math.round((100 * lv.correct) / lv.total) : 0) + "%，覆盖 " + lv.total + " 题\n";
+  });
+  md += "\n";
+
+  md += "## 2. 错题回顾（自动生成）\n\n";
+  if (!wrongIds.length) {
+    md += "（暂无错题）\n\n";
+  } else {
+    wrongIds.forEach(function (id, i) {
+      const q = QUESTIONS.filter(function (x) { return x.id === id; })[0];
+      if (!q) return;
+      md += (i + 1) + ". **" + id + "**（级别 " + q.level + " ｜ 难度 " + (q.difficulty || 1) +
+        " ｜ 标签：" + ((q.tags || []).join("、") || "—") + "）\n";
+      md += "   - 题干：" + q.stem + "\n";
+      md += "   - 你的选择：" + lettersOf((st.wrong[id].picks || [])) +
+        " ｜ 正确答案：" + lettersOf(q.answer || []) + "\n";
+      md += "   - 解析：" + (q.explanation || "（题库未提供解析）") + "\n";
+      var ch = chaptersOfTags(q.tags || []);
+      if (ch.length) md += "   - 对应章节：" + ch.map(function (c) { return "docs/" + c; }).join("、") + "\n";
+    });
+    md += "\n";
+  }
+
+  md += "## 3. 学习者自评\n\n";
+  md += "- 本次学习级别: " + val("fLevel") + "\n";
+  md += "- 信心（1-5）: " + val("fConfidence") + "\n";
+  md += "- 最难知识点: " + val("fHard") + "\n";
+  md += "- 是否需要更多例子: " + val("fMore") + "\n";
+  md += "- 最大的困惑点: " + val("fConfusion") + "\n\n";
+
+  md += "## 4. 对教程的具体意见\n\n";
+  md += "- 哪一节看不懂: " + val("fSection") + "\n";
+  md += "- 命令跑不通: " + val("fBroken") + "\n";
+  md += "- 表述不清: " + val("fWording") + "\n\n";
+
+  md += "## 5. 给下一轮的改进建议\n\n";
+  var sug = val("fSuggestions").split("\n").map(function (s) { return s.trim(); })
+    .filter(function (s) { return s.length; });
+  if (!sug.length) md += "- \n";
+  else sug.forEach(function (s) { md += "- " + s.replace(/^[-*]\s*/, "") + "\n"; });
+  md += "\n";
+
+  md += "## 6. 是否需要重测\n\n";
+  md += "- 是否需要重测: " + val("fRetest") + "\n";
+  md += "- 需要重测的级别: " + val("fRetestLevels") + "\n\n";
+
+  md += "## 7. 自由反馈\n\n";
+  md += val("fFree") + "\n";
+  return md;
+}
+function val(id) {
+  const el = $(id);
+  return el && el.value ? el.value.trim() : "";
+}
+function exportFeedback(download) {
+  const md = buildFeedbackMarkdown();
+  const box = $("exportPreview");
+  box.style.display = "block";
+  box.value = md;
+  const round = (state.store.rounds || 0) + 1;
+  if (download) {
+    state.store.rounds = round;
+    saveStore();
+    try {
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "round-" + round + ".md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast("已下载 round-" + round + ".md —— 填好后用 omp-quiz.py iterate 吸收");
+    } catch (e) {
+      toast("下载失败，请手动复制下面的文本框内容");
+    }
+  } else {
+    toast("已生成反馈包预览，可直接复制");
+  }
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+
+/* ---------------- 绑定与启动 ---------------- */
+function init() {
+  renderChips();
+  buildPool();
+  renderQuiz();
+  renderStats();
+  $("btnExport").onclick = function () { exportFeedback(true); };
+  $("btnPreview").onclick = function () { exportFeedback(false); };
+  $("btnRedoWrong").onclick = function () {
+    const ids = Object.keys(state.store.wrong || {});
+    if (!ids.length) { toast("错题本是空的"); return; }
+    state.forced = null;
+    state.pool = QUESTIONS.filter(function (q) { return ids.indexOf(q.id) >= 0; });
+    state.index = 0; state.session = [];
+    renderQuiz();
+    $("quizCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("btnClearWrong").onclick = function () {
+    state.store.wrong = {};
+    saveStore();
+    renderStats();
+    toast("错题本已清空");
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const q = state.pool[state.index];
+    if (!q || state.answered) return;
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= (q.options || []).length) {
+      togglePick(n - 1, q.type === "multi");
+      e.preventDefault();
+    } else if (e.key === "Enter" && state.picks.length) {
+      submitAnswer();
+      e.preventDefault();
+    }
+  });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+</body>
+</html>

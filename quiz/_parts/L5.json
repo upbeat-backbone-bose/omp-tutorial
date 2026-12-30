@@ -1,0 +1,147 @@
+[
+  {
+    "id": "L5-001",
+    "level": "L5",
+    "type": "single",
+    "stem": "omp 的用户级主设置文件默认放在哪？",
+    "options": ["~/.omp/agent/config.yml", "~/.omp/config.json", "~/Library/Application Support/omp/settings.json", "~/.config/omp/settings.yaml"],
+    "answer": [0],
+    "explanation": "用户级 base 是活动的 agent 目录（默认 `~/.omp/agent`），主设置文件是 `config.yml`（也接受 `config.yaml`）。旧的 `settings.json` 只在两个 YAML 都不存在时用于迁移。",
+    "tags": ["config", "paths"],
+    "difficulty": 1,
+    "source": "docs/config-usage.md#1-config-roots-and-source-order"
+  },
+  {
+    "id": "L5-002",
+    "level": "L5",
+    "type": "single",
+    "stem": "关于项目级配置 `<cwd>/.omp`，说法正确的是？",
+    "options": [
+      "它按工作目录走，不随 profile 变化；项目级配置在所有 profile 下加载方式相同",
+      "它随 profile 变化，每个 profile 各有一份",
+      "只有当项目根有 .omp/ 非空时才加载",
+      "它优先级一定高于用户级配置"
+    ],
+    "answer": [0],
+    "explanation": "官方原文：项目级 base `<cwd>/.omp` **不是** profile-scoped，在每个 profile 下加载方式一致；「某个 profile 只看得到自己的 OMP 配置」只针对用户级。",
+    "tags": ["config", "profile", "paths"],
+    "difficulty": 3,
+    "source": "docs/config-usage.md#profiles"
+  },
+  {
+    "id": "L5-003",
+    "level": "L5",
+    "type": "single",
+    "stem": "同时存在 `OMP_PROFILE` 与 `PI_PROFILE` 时用哪个？",
+    "options": ["OMP_PROFILE 优先，哪怕它被显式设为空；PI_PROFILE 只是 legacy 兜底", "PI_PROFILE 优先", "两者拼起来当 profile 名", "报错要求只设一个"],
+    "answer": [0],
+    "explanation": "官方原文：`OMP_PROFILE` 在被定义时总是赢（**包括它被显式设为空**）；`PI_PROFILE` 只是 legacy 兜底，仅在 `OMP_PROFILE` 未定义时使用。`default`、空串或纯空白表示默认 profile。",
+    "tags": ["profile", "env-vars", "legacy"],
+    "difficulty": 3,
+    "source": "docs/config-usage.md#profiles"
+  },
+  {
+    "id": "L5-004",
+    "level": "L5",
+    "type": "single",
+    "stem": "`PI_CODING_AGENT_DIR` 这个环境变量的生效范围是？",
+    "options": ["仅默认 profile 生效，命名 profile 会忽略它", "所有 profile 都生效", "只对项目级配置生效", "只对 MCP 生效"],
+    "answer": [0],
+    "explanation": "官方原文：`PI_CODING_AGENT_DIR` 替换整个 agent 目录，但**只在默认 profile 下**有效；命名 profile 忽略它。要给某个 profile 单独指定目录，用 `--profile` + 该 profile 自己的路径。",
+    "tags": ["env-vars", "profile", "paths"],
+    "difficulty": 3,
+    "source": "docs/config-usage.md#profiles"
+  },
+  {
+    "id": "L5-005",
+    "level": "L5",
+    "type": "single",
+    "stem": "同时用 `PI_CONFIG_FILES` 和多个 `--config` 覆盖时，加载顺序是怎样的？",
+    "options": [
+      "PI_CONFIG_FILES 里的条目先于 --config 文件加载；overlay 列表中后面的文件覆盖前面的",
+      "--config 先加载，PI_CONFIG_FILES 后加载",
+      "两者互相覆盖，顺序随机",
+      "只有第一个 --config 生效"
+    ],
+    "answer": [0],
+    "explanation": "官方原文：overlay 列表里**后面的文件覆盖前面的**，`PI_CONFIG_FILES` 的条目**先于** `--config` 文件加载。`--config` 可重复使用。",
+    "tags": ["config", "overlay", "env-vars"],
+    "difficulty": 3,
+    "source": "docs/config-usage.md"
+  },
+  {
+    "id": "L5-006",
+    "level": "L5",
+    "type": "single",
+    "stem": "通过环境变量设置的配置，会被写回 `config.yml` 吗？",
+    "options": ["不会，环境变量永不写回配置文件", "会，在下次启动时固化", "只在 PI_ 前缀的变量上会", "写进 agent.db 而不是 config.yml"],
+    "answer": [0],
+    "explanation": "官方原文：环境变量**永不**被写回 `config.yml`。所以「我改了 PI_ 变量为什么配置文件里没变」不是 bug——它本来就不该变。",
+    "tags": ["env-vars", "config", "pitfall"],
+    "difficulty": 2,
+    "source": "docs/config-usage.md"
+  },
+  {
+    "id": "L5-007",
+    "level": "L5",
+    "type": "single",
+    "stem": "命名 profile 下，keybindings 的加载是唯一的例外，这个例外指的是？",
+    "options": [
+      "命名 profile 会把默认 profile 的 ~/.omp/agent/keybindings.* 合并到自己目录下，profile 内的同名条目逐条覆盖",
+      "命名 profile 完全没有 keybindings",
+      "keybindings 只在默认 profile 下生效，其它 profile 一律用默认键盘",
+      "keybindings 会被写回默认 profile"
+    ],
+    "answer": [0],
+    "explanation": "官方原文：Keybindings 是例外——命名 profile 会把默认 profile 的 keybindings.* 合并进自己的目录，profile 文件按绑定逐条覆盖；继承来的文件对 profile 进程是只读的。理由是「键盘没换人」。",
+    "tags": ["profile", "keybindings", "exception"],
+    "difficulty": 3,
+    "source": "docs/config-usage.md#profiles"
+  },
+  {
+    "id": "L5-008",
+    "level": "L5",
+    "type": "multi",
+    "stem": "omp 会自动读取项目里已有的这些上下文文件/目录（除 AGENTS.md 外）？",
+    "options": ["CLAUDE.md", ".claude/ 下的 skills 与 commands", ".codex/config.toml", "opencode.json", ".agents/"],
+    "answer": [0, 1, 2, 3, 4],
+    "explanation": "上游 README：omp 读项目里已经提交的 `AGENTS.md`、`CLAUDE.md`、`.claude/` 的 skills/commands/MCP servers、Codex 的 `.codex/config.toml` 与 skills、OpenCode 的 `opencode.json`、以及 `.agents/`。但**从不**读别的工具的 `~/` 目录配置。",
+    "tags": ["context-files", "rules", "interop"],
+    "difficulty": 2,
+    "source": "README.md"
+  },
+  {
+    "id": "L5-009",
+    "level": "L5",
+    "type": "multi",
+    "stem": "关于「关掉某类自动加载」的 flag，正确的有哪些？",
+    "options": [
+      "`--no-context-files` 关闭 AGENTS.md、CLAUDE.md 等上下文文件（对 cwd 与每个 --add-dir 根都生效，子代理继承该状态）",
+      "`--no-rules` 关闭 rules 的发现与加载",
+      "`--no-skills` 关闭 skills 的发现与加载",
+      "`--no-extensions` 会让显式 `-e/--extension` 指定的扩展也失效"
+    ],
+    "answer": [0, 1, 2],
+    "explanation": "`--no-extensions` 只关**自动发现**，显式 `-e` 路径仍然生效（官方原文：explicit `-e` paths still work）。所以第 4 项错。",
+    "tags": ["context-files", "rules", "skills", "extensions", "pitfall"],
+    "difficulty": 3,
+    "source": "docs/cli-reference.md#launch-flags"
+  },
+  {
+    "id": "L5-010",
+    "level": "L5",
+    "type": "single",
+    "stem": "首次启动时，旧的 `~/.omp/agent/settings.json` 会怎样？",
+    "options": [
+      "仅当两个 YAML 文件都不存在时用于迁移，并合并 agent.db 里的旧 DB 设置（冲突时 DB 赢），迁移后原文件被改名备份",
+      "始终与 config.yml 同时生效，优先级更高",
+      "被直接删除",
+      "被移动到 ~/.omp/legacy/ 并继续生效"
+    ],
+    "answer": [0],
+    "explanation": "官方原文：legacy `settings.json` 仅当两个 YAML 都不存在时用于迁移；迁移成功后会合并 `agent.db` 里的旧 DB 设置（**DB 值冲突时赢**），写出 `config.yml`，原文件改名成 `settings.json.bak` 留底。",
+    "tags": ["config", "migration", "settings"],
+    "difficulty": 3,
+    "source": "docs/config-usage.md"
+  }
+]
